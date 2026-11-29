@@ -1,0 +1,18 @@
+{
+  "project": "Dulce Miel",
+  "phase": "fase-0",
+  "record_date": "2026-11-29",
+  "repository": "https://github.com/LeWallcroft/dulcemiel-calidad",
+  "branch": "qa/phase3-metrics-ci",
+  "candidate_sha": "70e9995ea4585075117bc68eaa3ef5b38b170fa2",
+  "ci": "Jenkins DulceMiel-QA",
+  "environment": "Jenkins local con Docker Compose QA efímero",
+  "run_id": null,
+  "run_status": "not_started",
+  "results_status": "no_current_candidate_results",
+  "case_count_catalog": 49,
+  "case_count_executed_candidate": null,
+  "case_count_passed_candidate": null,
+  "evidence_location": null,
+  "note": "Registro creado antes de la primera ejecución del candidato. Los resultados del build 17 pertenecen a otro SHA y no se trasladan aquí."
+}
