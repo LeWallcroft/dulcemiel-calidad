@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "tool": "TypeScript Compiler",
+  "tool_version": "Version 5.2.2",
+  "project": "Dulce Miel Angular frontend",
+  "command": "tsc --noEmit --pretty false --project tsconfig.app.json",
+  "commit": null,
+  "analyzed_at_utc": "2026-12-01T07:17:38+00:00",
+  "baseline_file": "qa/metrics/typescript-baseline.json",
+  "exit_code": 0,
+  "status": "passed",
+  "finding_count": 0,
+  "new_finding_count": 0,
+  "counts_by_severity_rule_and_baseline": [],
+  "findings": [],
+  "unparsed_output": [],
+  "interpretation": "TS#### identifica la regla/diagnóstico del compilador; error es severidad reportada por el compilador, no severidad de impacto de negocio. La línea base permite separar diagnósticos conocidos de nuevos por archivo, regla y mensaje."
+}

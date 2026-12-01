@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImageUrlService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.service</a> &gt; <span class="el_source">ImageUrlService.java</span></div><h1>ImageUrlService.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.service;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Service
+<span class="fc" id="L13">public class ImageUrlService {</span>
+    public Map&lt;String, Object&gt; product(HttpServletRequest request, Map&lt;String, Object&gt; row) {
+<span class="nc" id="L15">        return image(request, row, &quot;tiene_imagen&quot;, &quot;producto&quot;, &quot;imagen_url&quot;);</span>
+    }
+
+    public Map&lt;String, Object&gt; carousel(HttpServletRequest request, Map&lt;String, Object&gt; row) {
+<span class="nc" id="L19">        return image(request, row, &quot;tiene_imagen&quot;, &quot;carrusel&quot;, &quot;imagen_url&quot;);</span>
+    }
+
+    public Map&lt;String, Object&gt; siteSettings(HttpServletRequest request, Map&lt;String, Object&gt; row) {
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        if (row == null) {</span>
+<span class="nc" id="L24">            return null;</span>
+        }
+<span class="nc" id="L26">        return image(request, row, &quot;tiene_logo&quot;, &quot;logo&quot;, &quot;logo_url&quot;);</span>
+    }
+
+    private Map&lt;String, Object&gt; image(HttpServletRequest request, Map&lt;String, Object&gt; row, String flag, String tipo, String urlKey) {
+<span class="nc" id="L30">        Map&lt;String, Object&gt; mapped = new LinkedHashMap&lt;&gt;(row);</span>
+<span class="nc" id="L31">        Object value = row.get(flag);</span>
+<span class="nc bnc" id="L32" title="All 6 branches missed.">        boolean hasImage = Boolean.TRUE.equals(value) || &quot;true&quot;.equalsIgnoreCase(String.valueOf(value)) || &quot;1&quot;.equals(String.valueOf(value));</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        mapped.put(urlKey, hasImage ? baseUrl(request) + &quot;/api/imagenes/&quot; + tipo + &quot;/&quot; + row.get(&quot;id&quot;) + version(row) : null);</span>
+<span class="nc" id="L34">        return mapped;</span>
+    }
+
+    private String version(Map&lt;String, Object&gt; row) {
+<span class="nc" id="L38">        Object version = row.get(&quot;fecha_actualizacion&quot;);</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (version == null) {</span>
+<span class="nc" id="L40">            version = row.get(&quot;fecha_creacion&quot;);</span>
+        }
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (version == null) {</span>
+<span class="nc" id="L43">            return &quot;&quot;;</span>
+        }
+<span class="nc" id="L45">        return &quot;?v=&quot; + URLEncoder.encode(String.valueOf(version), StandardCharsets.UTF_8);</span>
+    }
+
+    private String baseUrl(HttpServletRequest request) {
+<span class="nc" id="L49">        return ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidosController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">PedidosController.java</span></div><h1>PedidosController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import com.dulcemiel.backend.model.AuthUser;
+import com.dulcemiel.backend.service.AuthSupport;
+import com.dulcemiel.backend.service.ImageUrlService;
+import com.dulcemiel.backend.service.ResponseService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@RestController
+@RequestMapping(&quot;/api/pedidos&quot;)
+public class PedidosController {
+    private final JdbcTemplate jdbc;
+    private final AuthSupport auth;
+    private final ImageUrlService images;
+    private final ResponseService responses;
+
+<span class="fc" id="L28">    public PedidosController(JdbcTemplate jdbc, AuthSupport auth, ImageUrlService images, ResponseService responses) {</span>
+<span class="fc" id="L29">        this.jdbc = jdbc;</span>
+<span class="fc" id="L30">        this.auth = auth;</span>
+<span class="fc" id="L31">        this.images = images;</span>
+<span class="fc" id="L32">        this.responses = responses;</span>
+<span class="fc" id="L33">    }</span>
+
+    @PostMapping
+    @Transactional
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; create(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L39">        AuthUser user = auth.user(authorization);</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="fc" id="L41">        String validation = validateDelivery(body);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (validation != null) return responses.error(HttpStatus.BAD_REQUEST, validation);</span>
+
+<span class="fc" id="L44">        var items = jdbc.queryForList(&quot;&quot;&quot;</span>
+                SELECT c.id, c.producto_id, c.cantidad, c.precio_unitario, p.stock, p.nombre
+                FROM carrito c JOIN productos p ON c.producto_id = p.id
+                WHERE c.usuario_id = ?
+<span class="fc" id="L48">                &quot;&quot;&quot;, user.userId());</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (items.isEmpty()) return responses.error(HttpStatus.BAD_REQUEST, &quot;El carrito está vacío&quot;);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (Map&lt;String, Object&gt; item : items) {</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (integer(item.get(&quot;stock&quot;)) &lt; integer(item.get(&quot;cantidad&quot;))) {</span>
+<span class="fc" id="L52">                return responses.error(HttpStatus.BAD_REQUEST, &quot;Stock insuficiente para &quot; + item.get(&quot;nombre&quot;));</span>
+            }
+<span class="fc" id="L54">        }</span>
+
+        // Reserve stock atomically; a concurrent order may have consumed it after the read above.
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (Map&lt;String, Object&gt; item : items) {</span>
+<span class="fc" id="L58">            int quantity = integer(item.get(&quot;cantidad&quot;));</span>
+<span class="fc" id="L59">            int changed = jdbc.update(&quot;&quot;&quot;</span>
+                    UPDATE productos
+                    SET stock = stock - ?, estado = CASE WHEN stock - ? = 0 THEN 'agotado' ELSE estado END
+                    WHERE id = ? AND stock &gt;= ?
+<span class="fc" id="L63">                    &quot;&quot;&quot;, quantity, quantity, item.get(&quot;producto_id&quot;), quantity);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (changed != 1) {</span>
+<span class="nc" id="L65">                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();</span>
+<span class="nc" id="L66">                return responses.error(HttpStatus.BAD_REQUEST, &quot;Stock insuficiente para &quot; + item.get(&quot;nombre&quot;));</span>
+            }
+<span class="fc" id="L68">        }</span>
+
+<span class="fc" id="L70">        BigDecimal total = items.stream()</span>
+<span class="fc" id="L71">                .map(item -&gt; decimal(item.get(&quot;cantidad&quot;)).multiply(decimal(item.get(&quot;precio_unitario&quot;))))</span>
+<span class="fc" id="L72">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+<span class="fc" id="L73">        String orderNumber = &quot;PED-&quot; + UUID.randomUUID();</span>
+<span class="fc" id="L74">        Integer orderId = jdbc.queryForObject(&quot;&quot;&quot;</span>
+                INSERT INTO pedidos (
+                  usuario_id, numero_pedido, total, contacto_nombre, contacto_telefono,
+                  contacto_email, direccion_entrega, distrito, referencia, notas
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?); SELECT CAST(SCOPE_IDENTITY() AS INT)
+<span class="fc" id="L80">                &quot;&quot;&quot;, Integer.class, user.userId(), orderNumber, total, body.get(&quot;contacto_nombre&quot;), body.get(&quot;contacto_telefono&quot;),</span>
+<span class="fc" id="L81">                emptyToNull(body.get(&quot;contacto_email&quot;)), body.get(&quot;direccion_entrega&quot;), body.get(&quot;distrito&quot;),</span>
+<span class="fc" id="L82">                emptyToNull(body.get(&quot;referencia&quot;)), emptyToNull(body.get(&quot;notas&quot;)));</span>
+
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (Map&lt;String, Object&gt; item : items) {</span>
+<span class="fc" id="L85">            BigDecimal subtotal = decimal(item.get(&quot;cantidad&quot;)).multiply(decimal(item.get(&quot;precio_unitario&quot;)));</span>
+<span class="fc" id="L86">            jdbc.update(&quot;INSERT INTO detalles_pedido (pedido_id, producto_id, cantidad, precio_unitario, subtotal) VALUES (?, ?, ?, ?, ?)&quot;,</span>
+<span class="fc" id="L87">                    orderId, item.get(&quot;producto_id&quot;), item.get(&quot;cantidad&quot;), item.get(&quot;precio_unitario&quot;), subtotal);</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        jdbc.update(&quot;DELETE FROM carrito WHERE usuario_id = ?&quot;, user.userId());</span>
+<span class="fc" id="L90">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Pedido creado exitosamente&quot;,</span>
+<span class="fc" id="L91">                &quot;pedido&quot;, responses.body(&quot;id&quot;, orderId, &quot;numero_pedido&quot;, orderNumber, &quot;total&quot;, total.setScale(2).toString()));</span>
+    }
+
+    @GetMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; userOrders(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="nc" id="L96">        AuthUser user = auth.user(authorization);</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L98">        var rows = jdbc.queryForList(&quot;&quot;&quot;</span>
+                SELECT id, numero_pedido, total, estado, fecha_pedido, fecha_entrega,
+                       contacto_nombre, contacto_telefono, contacto_email, direccion_entrega, distrito, referencia, notas
+                FROM pedidos WHERE usuario_id = ? ORDER BY fecha_pedido DESC
+<span class="nc" id="L102">                &quot;&quot;&quot;, user.userId());</span>
+<span class="nc" id="L103">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, rows);</span>
+    }
+
+    @GetMapping(&quot;/admin/todos&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; allOrders(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L109">        var rows = jdbc.queryForList(&quot;&quot;&quot;</span>
+                SELECT p.id, p.numero_pedido, p.total, p.estado, p.fecha_pedido, p.fecha_entrega,
+                       p.contacto_nombre, p.contacto_telefono, p.contacto_email,
+                       p.direccion_entrega, p.distrito, p.referencia, p.notas,
+                       u.nombre, u.email
+                FROM pedidos p JOIN usuarios u ON p.usuario_id = u.id
+                ORDER BY p.fecha_pedido DESC
+                &quot;&quot;&quot;);
+<span class="nc" id="L117">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, rows);</span>
+    }
+
+    @GetMapping(&quot;/{pedidoId}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; detail(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @PathVariable Integer pedidoId,
+                                               HttpServletRequest request) {
+<span class="nc" id="L124">        AuthUser user = auth.user(authorization);</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L126">        boolean admin = user.canAdmin();</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        var pedidos = admin</span>
+<span class="nc" id="L128">                ? jdbc.queryForList(&quot;SELECT * FROM pedidos WHERE id = ?&quot;, pedidoId)</span>
+<span class="nc" id="L129">                : jdbc.queryForList(&quot;SELECT * FROM pedidos WHERE id = ? AND usuario_id = ?&quot;, pedidoId, user.userId());</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (pedidos.isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Pedido no encontrado&quot;);</span>
+<span class="nc" id="L131">        var detalles = jdbc.queryForList(&quot;&quot;&quot;</span>
+                SELECT dp.id, dp.producto_id, p.nombre, dp.cantidad, dp.precio_unitario, dp.subtotal,
+                       CAST(CASE WHEN p.imagen_data IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_imagen
+                FROM detalles_pedido dp JOIN productos p ON dp.producto_id = p.id
+                WHERE dp.pedido_id = ?
+                &quot;&quot;&quot;, pedidoId);
+<span class="nc" id="L137">        return responses.ok(&quot;success&quot;, true, &quot;pedido&quot;, pedidos.get(0),</span>
+<span class="nc" id="L138">                &quot;detalles&quot;, detalles.stream().map(row -&gt; images.product(request, row)).toList());</span>
+    }
+
+    @PutMapping(&quot;/{pedidoId}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; updateStatus(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                                     @PathVariable Integer pedidoId,
+                                                     @RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="fc" id="L146">        String estado = String.valueOf(body.getOrDefault(&quot;estado&quot;, &quot;&quot;));</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        if (estado.isBlank()) return responses.error(HttpStatus.BAD_REQUEST, &quot;Estado es requerido&quot;);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        if (!List.of(&quot;pendiente&quot;, &quot;procesando&quot;, &quot;enviado&quot;, &quot;entregado&quot;, &quot;cancelado&quot;).contains(estado)) {</span>
+<span class="fc" id="L149">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Estado inválido&quot;);</span>
+        }
+<span class="fc" id="L151">        int rows = jdbc.update(&quot;UPDATE pedidos SET estado = ? WHERE id = ?&quot;, estado, pedidoId);</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Pedido no encontrado&quot;);</span>
+<span class="fc" id="L153">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Estado del pedido actualizado&quot;);</span>
+    }
+
+    private static String validateDelivery(Map&lt;String, Object&gt; body) {
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (blank(body.get(&quot;contacto_nombre&quot;))) return &quot;Ingresa el nombre de la persona que recibira el pedido&quot;;</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (blank(body.get(&quot;contacto_telefono&quot;))) return &quot;Ingresa un numero de celular o telefono de contacto&quot;;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (!String.valueOf(body.get(&quot;contacto_telefono&quot;)).trim().matches(&quot;^[0-9+()\\s-]{6,20}$&quot;)) return &quot;Ingresa un numero de contacto valido&quot;;</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (blank(body.get(&quot;direccion_entrega&quot;))) return &quot;Ingresa la direccion de entrega&quot;;</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (blank(body.get(&quot;distrito&quot;))) return &quot;Ingresa el distrito o ciudad de entrega&quot;;</span>
+<span class="fc bfc" id="L162" title="All 4 branches covered.">        if (body.get(&quot;referencia&quot;) != null &amp;&amp; String.valueOf(body.get(&quot;referencia&quot;)).length() &gt; 300) return &quot;La referencia no debe superar los 300 caracteres&quot;;</span>
+<span class="fc" id="L163">        return null;</span>
+    }
+
+    private static boolean blank(Object value) {
+<span class="pc bpc" id="L167" title="2 of 4 branches missed.">        return value == null || String.valueOf(value).trim().isEmpty();</span>
+    }
+
+    private static Object emptyToNull(Object value) {
+<span class="pc bpc" id="L171" title="3 of 4 branches missed.">        return value == null || String.valueOf(value).isBlank() ? null : value;</span>
+    }
+
+    private static Integer integer(Object value) {
+<span class="fc" id="L175">        return ((Number) value).intValue();</span>
+    }
+
+    private static BigDecimal decimal(Object value) {
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        return value instanceof BigDecimal bd ? bd : new BigDecimal(String.valueOf(value));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
