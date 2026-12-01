@@ -25,8 +25,9 @@ La verificación automatizada del candidato terminó correctamente: 48/48 IDs au
 | Estabilidad | [stability-baseline.json](../../metrics/stability-baseline.json) y baseline histórico |
 | Manual Narrador | [Procedimiento y resultados manuales](PROCEDIMIENTO-NARRADOR.md) |
 | Automatización | [Workflow GitHub Actions](../../../.github/workflows/quality.yml) |
+| Inventario versionado | [Inventario HU/CA/RF/RNF v1.0](INVENTARIO-REQUISITOS-V1.0-2026-12-01.md) |
 
-El libro fuente `Registro_Casos_Prueba_Dulce_Miel_ACTUAL.xlsx` contiene 49 casos originales; el SHA-256 verificado es `12b95ca32f18a48119c3f72cb3f815c255b90e71b1b94c797cfb955c9464846f`. `TC-F-026` amplía el alcance por la coordinación del pago en WhatsApp solicitada por el usuario. El flujo está en la matriz y mapa local, pero falta incorporarlo al libro externo y obtener un `testcaseid` real en TestLink. No se inventó un identificador.
+El libro fuente `Registro_Casos_Prueba_Dulce_Miel_ACTUAL.xlsx` contiene 49 casos originales; el SHA-256 verificado es `12b95ca32f18a48119c3f72cb3f815c255b90e71b1b94c797cfb955c9464846f`. El inventario completo de 58 requisitos base (9 HU, 34 CA, 9 RF y 6 RNF) ya está versionado en `INVENTARIO-REQUISITOS-V1.0-2026-12-01.md`. `TC-F-026` quedó registrado en TestLink como `DM-50`, versión 1, Draft; el ID externo numérico es 50 y el ID interno `testcaseid` confirmado es 238. El mapa local ya apunta al caso registrado. Sigue pendiente actualizar el libro Excel externo y el anexo funcional fuente para formalizar CHG-WA-001/CHG-WA-CA-001.
 
 ## Pruebas integradas
 
@@ -41,7 +42,7 @@ El libro fuente `Registro_Casos_Prueba_Dulce_Miel_ACTUAL.xlsx` contiene 49 casos
 | Seguridad API | RNF02: 6/6 aprobadas | `security/junit.xml`, `security/results.json`; alcance descrito en [SEGURIDAD-RNF02.md](SEGURIDAD-RNF02.md). |
 | Carga, rendimiento y estrés | K6: 6 perfiles, 5/5 umbrales cada uno (30/30) | Resúmenes completos `k6-*/summary.json` en los artefactos. Solo representa los patrones medidos en QA. |
 | Estática | SpotBugs: 9 hallazgos existentes, 0 nuevos; TypeScript: 0 diagnósticos | [SpotBugs XML](evidencia-ci-2026-12-01/spotbugs-build-11.xml), [TypeScript JSON](evidencia-ci-2026-12-01/typescript-analysis-build-11.json). Las nueve alertas heredadas requieren triage; prioridad del analizador no equivale a severidad de producto. |
-| Pipeline | GitHub Actions: todas las suites y Quality Gate en SUCCESS. Jenkins #11 solo corresponde a un commit anterior | TestLink validó el mapa en modo seco; publicación externa omitida intencionalmente por falta del ID externo de `TC-F-026`. No se presenta Jenkins como validación del commit actual. |
+| Pipeline | GitHub Actions: todas las suites y Quality Gate en SUCCESS. Jenkins #11 solo corresponde a un commit anterior | TestLink contiene `DM-50` en Draft y el mapa actualizado pasa la simulación para 48/48 resultados registrados. El build 11 no se publicó retroactivamente en TestLink. No se presenta Jenkins como validación del commit actual. |
 
 ## Métricas verificables
 
@@ -78,14 +79,14 @@ Son valores del entorno QA aislado y de los perfiles ejecutados; no predicen cap
 | `DEF-ACC-004` | `TC-NF-ACC-002` | Cerrado para el hallazgo histórico de nombres programáticos. Separado de la falla de salida hablada. |
 | `DEF-ACC-012` | `TC-NF-ACC-003`, RNF01 | Abierto: Narrador no anunció error ni resultado en la observación manual del 30-11. Las regiones `alert/status` están implementadas y las verificaciones DOM pasaron; falta repetir con lector real. |
 | `DEF-ACC-010` | `TC-NF-ACC-011`, RNF01/CA30 | Abierto: observación manual reportó solo acceso a navegación. Se corrigió el enfoque del título cuando el detalle aparece tras respuesta API; `TC-NF-ACC-015` pasó en run 46579427327. Falta retest Narrador. |
-| `TC-F-026` | HU06, flujo de coordinación WhatsApp | Playwright y pruebas unitarias validan número comercial, número de pedido, productos/total y ausencia de datos de entrega; no envía automáticamente. Alta formal del caso e ID TestLink externo pendientes. |
+| `TC-F-026` | HU06, flujo de coordinación WhatsApp | Playwright y pruebas unitarias validan número comercial, número de pedido, productos/total y ausencia de datos de entrega; no envía automáticamente. TestLink `DM-50`/`testcaseid 238` creado en Draft; falta formalizar el criterio en el libro/anexo fuente y avanzar la revisión del caso. |
 
 La corrida anterior 46575641635 había fallado porque el detalle renderiza su título después de la respuesta API y el foco se intentaba antes de que existiera. La evidencia del diagnóstico y captura está en `evidencia-ci-2026-11-30/build-10-TC-NF-ACC-015-failure.json` y `github-build-10-TC-NF-ACC-015.png`. El candidato `619921f` espera el título con un `MutationObserver`; build 11 aprobó el caso que cubre lista→detalle→volver.
 
 ## Riesgos y mejoras técnicas basadas en evidencia
 
-- **Cobertura de ramas:** JaCoCo reporta 31,42% en Java y Karma 46,15% en Angular. Priorizar ramas no ejercitadas en validación, autorización, concurrencia y errores de integración, y repetir cobertura por módulo después de agregar casos.
-- **Análisis estático:** los nueve hallazgos SpotBugs son existentes (ocho `EI_EXPOSE_REP2`, uno `CT_CONSTRUCTOR_THROW`); triarlos por ruta de ejecución y corregirlos o documentar falsos positivos con justificación. El compilador TypeScript reportó cero nuevos diagnósticos.
+- **Cobertura de ramas:** JaCoCo reporta 31,42% en Java y Karma 46,15% en Angular. La política interna define +5 puntos porcentuales como siguiente meta report-and-review por componente; build 11 no demuestra el incremento comparable frente a la baseline guardada. Priorizar ramas no ejercitadas en validación, autorización, concurrencia y errores de integración según el [plan técnico](TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md), y medir de nuevo después de agregar casos.
+- **Análisis estático:** los nueve hallazgos SpotBugs existentes se triaron en [triage y mejora de cobertura](TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md). Los ocho `EI_EXPOSE_REP2` corresponden a referencias de beans Spring inyectados en controladores y se aceptan como patrón contextual de inyección, con riesgo residual bajo y sin supresión global; `CT_CONSTRUCTOR_THROW` se mantiene como hardening pendiente de validación de secreto JWT y pruebas de configuración. TypeScript reportó cero nuevos diagnósticos.
 - **Dependencias:** el análisis `npm audit --omit=dev` previo señaló ocho paquetes Angular de producción (cuatro altos, cuatro moderados y cero críticos); requiere revisión de exposición/ruta y actualización mayor controlada antes de una liberación. Evidencia: `evidencia-seguridad-2026-11-30/frontend-npm-audit-prod.json`.
 - **Interfaz/compilación:** la compilación Angular local terminó con código 0, pero avisó que el SCSS de listado-productos supera el presupuesto por 1,42 kB y que dos selectores `.form-floating>~label` no se pudieron procesar. Corregir o justificar para quitar advertencias antes del próximo corte.
 - **Estabilidad:** ejecutar de nuevo las tres repeticiones controladas en el mismo SHA `619921f`, runner, navegador y semilla QA; hasta entonces la tasa del candidato es N/A.
@@ -94,8 +95,8 @@ La corrida anterior 46575641635 había fallado porque el detalle renderiza su t�
 
 | Objetivo | Estado de evidencia | Dictamen |
 | --- | --- | --- |
-| OE1 · trazabilidad a historias, criterios y requisitos | Los 50 casos enlazan HU/CA/RF/RNF en la matriz; libro fuente de 49 casos e hash verificados | Parcial: falta inventario canónico versionado de todos los requisitos para demostrar cobertura total, y formalizar el nuevo CA de WhatsApp. |
-| OE2 · diseño y documentación de casos | Matriz con 50 IDs únicos y campos de requisito, precondiciones, datos, pasos, esperado, obtenido y evidencia | Parcial: `TC-F-026` requiere alta en libro canónico y TestLink externo. |
+| OE1 · trazabilidad a historias, criterios y requisitos | Inventario v1.0; 58/58 requisitos base tienen al menos un vínculo con los 50 casos de la matriz | Parcial: el cambio WhatsApp CHG-WA-001/CHG-WA-CA-001 falta ratificar en el documento fuente; vínculo requisito→caso demuestra trazabilidad de diseño, no aprobación de todos los criterios. |
+| OE2 · diseño y documentación de casos | Matriz con 50 IDs; `TC-F-026` también creado en TestLink como DM-50 con resumen, precondiciones, pasos y esperado | Parcial: el libro Excel fuente aún conserva 49 y el caso TestLink permanece Draft; promover tras incorporar el criterio al documento fuente. |
 | OE3 · unitarias, integración y métricas de cobertura | 31 backend, 12 métodos SQL incluidos, 10 frontend aprobados; JaCoCo/Karma medidos | Evidencia completa del resultado actual; elevar ramas Java (31,42%) y frontend (46,15%) es mejora prioritaria. |
 | OE4 · funcionales y aceptación | CI: 48/48 aprobados; resultados manuales: ACC003 y ACC011 fallidos | No cumple aún 100% de aceptación mientras los dos manuales no se aprueben después del arreglo. |
 | OE5 · no funcionales | Seguridad, axe, compatibilidad y K6 aprobaron; dos validaciones manuales de lector siguen fallidas | Alcance automatizado aprobado; accesibilidad real asistida permanece abierta. |
@@ -105,10 +106,10 @@ La corrida anterior 46575641635 había fallado porque el detalle renderiza su t�
 ## Acciones necesarias para cierre integral
 
 1. Actualizar/desplegar el stack QA local al commit `619921f` y ejecutar manualmente `TC-NF-ACC-003` y `TC-NF-ACC-011` con Narrador; guardar versiones, palabras anunciadas, foco y acta/captura/audio. No cerrar defectos solo por DOM/axe/Playwright.
-2. Añadir `TC-F-026` y el criterio de aceptación WhatsApp al libro fuente versionado; registrar el caso en TestLink y sustituir el estado pendiente por su ID real. Luego ejecutar publicación real si los secretos/configuración están disponibles.
-3. Versionar el inventario completo de requisitos y cotejar cada HU/CA/RF/RNF con la matriz para demostrar cobertura de OE1.
+2. Actualizar/versionar el libro fuente de 49 a 50 casos y su anexo funcional con CHG-WA-001/CHG-WA-CA-001; después revisar/aprobar DM-50 en TestLink y publicar resultados si la integración está configurada.
+3. Cotejar el inventario v1.0 y su matriz requisito↔casos con responsables del requisito fuente; después calcular cobertura de requisitos aprobados por ID y no solo existencia de vínculo.
 4. Repetir tres corridas controladas de estabilidad en el commit/fingerprint final y entorno fijo antes de publicar una tasa de pruebas inestables del candidato.
-5. Triar las nueve alertas SpotBugs existentes y ampliar cobertura de ramas basada en caminos sin cubrir de JaCoCo/Karma.
+5. Mantener el triage y priorizar la mejora de ramas propuesta en `TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md`; volver a ejecutar CI para medir el cambio cuando se incorporen pruebas/correcciones.
 6. Tras una liberación productiva real, registrar versión, commit, fecha, ventana de observación y fuente de incidentes; solo entonces calcular defect leakage con numerador y denominador observables.
 
-**Conclusión:** el candidato `619921f` supera todas las suites automatizadas configuradas y el Quality Gate de GitHub Actions, incluido el flujo WhatsApp y el foco del detalle de pedidos. La calidad alcanzada está demostrada para el alcance automatizado en QA. El cierre total de la rúbrica sigue condicionado a los dos retests Narrador, la formalización de `TC-F-026`, el inventario canónico de requisitos y, para leakage/estabilidad actual, la evidencia de liberación o repetición controlada que hoy no existe.
+**Conclusión:** el candidato `619921f` supera todas las suites automatizadas configuradas y el Quality Gate de GitHub Actions, incluido el flujo WhatsApp y el foco del detalle de pedidos. El inventario de requisitos está versionado y el caso TC-F-026 existe en TestLink como DM-50 Draft. La calidad alcanzada está demostrada para el alcance automatizado en QA. El cierre total de la rúbrica sigue condicionado a los dos retests Narrador, la ratificación del cambio en el libro/anexo funcional y TestLink, la medición comparable de estabilidad y, para leakage, una liberación productiva y ventana de defectos; leakage permanece bloqueado y sin porcentaje.

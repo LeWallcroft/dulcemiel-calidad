@@ -348,10 +348,10 @@
     },
     {
       "case_id": "TC-F-026",
-      "testcaseid": null,
-      "testcaseexternalid": "",
-      "version": null,
-      "registration_status": "pending",
+      "testcaseid": 238,
+      "testcaseexternalid": "DM-50",
+      "version": 1,
+      "registration_status": "created_draft",
       "name": "TC-F-026 - Coordinar pago del pedido por WhatsApp"
     }
   ]

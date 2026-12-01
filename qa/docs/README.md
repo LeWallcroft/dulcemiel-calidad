@@ -20,6 +20,8 @@ Este índice organiza los documentos del expediente sin duplicar resultados. Los
 - `fase-3/CI-BUILD-15-METRICAS-2026-11-13.md`: lectura detallada y trazada a OE del build 15; se conserva como evidencia histórica del candidato con correcciones.
 - `fase-3/CI-BUILD-16-METRICAS-2026-11-13.md`: corte anterior, conservado como histórico para comparar la variación entre builds.
 - `fase-3/CI-BUILD-17-METRICAS-2026-11-13.md`: corte actual; explica unidades, numeradores, denominadores, severidad, fallos, límites y vínculo con cada OE, incluidos los valores K6 de esta corrida.
+- `fase-2/INVENTARIO-REQUISITOS-V1.0-2026-12-01.md`: inventario versionado de 9 HU, 34 CA, 9 RF y 6 RNF con casos relacionados y cambio WhatsApp separado.
+- `fase-2/TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md`: clasificación contextual de hallazgos SpotBugs, evidencia JaCoCo/Karma y plan priorizado de mejora de ramas frente a la rúbrica.
 - `INFORME-LINEA-BASE-METRICAS-2026-11-12.md` y los informes de builds anteriores: antecedentes históricos; no reemplazan un build actual.
 - Los registros fuente están en `qa/metrics/` y sus copias por corrida en `qa/metrics/reports/<runId>/`.
 

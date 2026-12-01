@@ -1,6 +1,6 @@
 # Verificación manual de lector de pantalla
 
-**Entorno:** `http://127.0.0.1:4202/` apunta al proxy del stack QA local `dmqa-phase2`. Antes de repetir, verificar o actualizar ese stack al candidato `619921f397c0441147ae4780d0cf7af9c35ebc92`; no asumir que el contenedor actualmente desplegado corresponde a ese commit. Azure no es sustituto, ya que puede servir otra versión y no es productivo. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
+**Entorno:** `http://127.0.0.1:4202/` apunta al proxy del stack QA local `dmqa-phase2`. El 2026-12-01 se reconstruyó y recreó únicamente el frontend desde un checkout cuyo árbol `frontend` coincide con el candidato `619921f397c0441147ae4780d0cf7af9c35ebc92`; la raíz de checkout estaba en el commit documental `9ed8672`. Backend y SQL no se recrearon para preservar datos/cuentas. La respuesta HTTP 200 y hashes de árbol están en [evidencia de despliegue local](evidencia-local-2026-12-01/despliegue-qa-619921f.json). Azure no es sustituto, ya que puede servir otra versión y no es productivo. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
 
 ## Preparación
 
