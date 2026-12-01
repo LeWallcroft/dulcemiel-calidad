@@ -51,6 +51,8 @@ Todos los perfiles pasaron sus 5 umbrales, sin errores de petición observados. 
 
 En el resumen de esta corrida hay 0 defectos confirmados vinculados a sus 48 casos automatizados, 0 casos fallidos y 0 defectos abiertos triados para ese alcance. No es una afirmación de que el producto no tenga defectos; el registro histórico conserva sus propios estados. La distribución de severidad de defectos confirmados ligados a fallos de esta corrida queda vacía porque no hubo fallos triados como defectos.
 
+El registro deduplicado de defectos del proyecto conserva **14 defectos verificados cerrados: 5 de severidad Alta y 9 Media; 0 abiertos** al último corte reconciliado (GitHub Actions run `46596559575`, SHA `a5db5e2`). Es una distribución histórica, distinta del conteo ligado a fallos del run actual `46759584485`; no se suman ambos ni se usa para calcular defect leakage.
+
 La métrica de inestabilidad actual es `null` / **no comparable**: tres ejecuciones históricas usan otro fingerprint. La referencia histórica 0/8 en tres repeticiones pertenece al SHA `39bbd975c3bd9781d01a8754402373d0e90ee981`; solo describe esa muestra antigua y no se traslada al candidato actual.
 
 ## TestLink — publicación y verificación
