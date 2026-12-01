@@ -24,7 +24,8 @@ import { PedidosService } from '../../../peticiones/pedidos.service';
         <span class="badge text-bg-primary" aria-label="Estado del pedido">{{ pedido.estado }}</span>
       </div>
 
-      <table class="table align-middle" aria-describedby="order-details-caption">
+      <table class="table align-middle" tabindex="0" aria-describedby="order-details-caption"
+        [attr.aria-label]="'Productos del pedido ' + pedido.numero_pedido">
         <caption id="order-details-caption" class="visually-hidden">Productos y cantidades incluidos en este pedido.</caption>
         <thead>
           <tr>

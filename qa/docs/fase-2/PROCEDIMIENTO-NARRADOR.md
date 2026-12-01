@@ -15,7 +15,7 @@
 3. Corregir con la cuenta QA y enviar. Verificar que el resultado de autenticación sea perceptible sin usar el mouse.
 4. **Aprobar** solo si los campos y botón se identifican, los errores y el resultado se comunican y no hay bloqueo de foco. Si una parte falla, registrar el paso y lo escuchado.
 
-**Resultado manual recibido (línea base, 2026-11-30):** **Fallido.** El botón, las etiquetas y las letras escritas fueron reconocidos; los estados/mensajes de validación para error y acceso no fueron anunciados por Narrador. La asociación programática es un hallazgo histórico distinto, cerrado como `DEF-ACC-004`; la salida hablada sigue abierta en `DEF-ACC-012`. La implementación añadió regiones `role=alert/status`, pero requiere retest real. Versiones de Narrador/navegador y grabación no se proporcionaron.
+**Repetición manual reportada (2026-12-01):** **Fallido.** Narrador reconoce botones, etiquetas y letras introducidas, pero no detecta/anuncia el campo o mensaje de error de usuario/credenciales, ni narra el resultado al ingresar con credenciales correctas. La asociación programática es un hallazgo histórico distinto, cerrado como `DEF-ACC-004`; la salida hablada sigue abierta en `DEF-ACC-012`. La región `role=alert/status` que pasó verificaciones DOM no es evidencia de locución real. Versiones de Narrador/navegador, commit exacto observado durante la repetición y grabación no se proporcionaron; la observación se registra con esos límites.
 
 ## `TC-NF-ACC-011` · seguimiento de pedidos
 
@@ -23,7 +23,11 @@
 2. Abrir el detalle con Enter. Recorrer todos sus datos y acciones en orden; comprobar que Narrador pronuncia la información del pedido y que se puede continuar o volver.
 3. **Aprobar** solo si la jerarquía, estados, datos y controles son comprensibles y el enlace no bloquea el recorrido. El bloqueo histórico debe revisarse expresamente.
 
-**Resultado manual recibido (línea base, 2026-11-30):** **Fallido.** Con teclado y Narrador solo se pudo recorrer la barra superior con pedidos, usuario, carrito y logo; el contenido de seguimiento/detalle no quedó accesible por el recorrido reportado. Sigue abierto `DEF-ACC-010`. El candidato `619921f` espera a que el encabezado de detalle exista tras la respuesta API y lo enfoca; la automatización CI debe aprobar antes del retest hablado. Versiones de Narrador/navegador y grabación no se proporcionaron.
+**Repetición manual reportada (2026-12-01):** **Fallido.** Solo se detectan los botones superiores; Tab no entra en la tabla/detalle del pedido y Narrador no anuncia la selección ni sus datos. Sigue abierto `DEF-ACC-010`. Aunque el candidato `619921f` aprobó `TC-NF-ACC-015` (foco de título/lista→detalle→volver) en CI, esto no confirma el acceso tabulado percibido ni lo que anuncia el lector real. Versiones de Narrador/navegador, commit exacto observado durante la repetición y grabación no se proporcionaron; la observación se registra con esos límites.
+
+## Registro de repetición y decisión de fase (2026-12-01)
+
+La persona evaluadora volvió a ejecutar ambos casos en QA y comunicó los resultados fallidos indicados arriba. No se adjuntaron captura/audio ni datos de versión del lector/navegador; por ello estos resultados verifican la repetición funcional percibida, pero no permiten atribuirla con certeza a un SHA del frontend. Se mantienen `DEF-ACC-012` y `DEF-ACC-010` abiertos, severidad Alta. La fase 2 queda cerrada como línea base de validación y transferencia de incidencias; ninguno de los dos casos se convierte en aprobado y el cierre integral de la rúbrica queda pendiente de remediación y retest.
 
 ## Acta mínima por cada ID
 

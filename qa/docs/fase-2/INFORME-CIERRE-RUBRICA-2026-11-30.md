@@ -8,7 +8,7 @@
 
 ## Dictamen
 
-La verificación automatizada del candidato terminó correctamente: 48/48 IDs automatizados aprobados, las suites y seis perfiles K6 aprobaron, y el Quality Gate quedó verde. Las observaciones manuales vigentes de lector de pantalla siguen fallidas para `TC-NF-ACC-003` y `TC-NF-ACC-011`; se registran como dos defectos altos abiertos y requieren retest Narrador sobre el candidato actualizado. Por eso la fase tiene evidencia técnica completa para el alcance automatizado, pero no se declara el 100% de aceptación integral ni el 100% de la rúbrica.
+La verificación automatizada del candidato terminó correctamente: 48/48 IDs automatizados aprobados, las suites y seis perfiles K6 aprobaron, y el Quality Gate quedó verde. El 2026-12-01 se repitieron manualmente `TC-NF-ACC-003` y `TC-NF-ACC-011` y ambos volvieron a fallar; se registran como dos defectos altos abiertos. **Dictamen: fase 2 cerrada como corte de validación documentado y transferencia a remediación**, con 48 aprobados y 2 fallidos (96%). No equivale a cumplimiento total de aceptación ni de la rúbrica.
 
 ## Identificación y fuentes de evidencia
 
@@ -50,7 +50,7 @@ El libro fuente `Registro_Casos_Prueba_Dulce_Miel_ACTUAL.xlsx` contiene 49 casos
 | --- | ---: | --- |
 | Casos automatizados ejecutados | 48/48 = **100% aprobados** | Tasa de esta corrida sobre IDs automatizados únicos. |
 | Cobertura automatizada del catálogo | 48/50 = **96%** | Dos casos exigen observación humana con lector de pantalla. |
-| Resultado integral incluyendo manuales | 48 aprobados, 2 fallidos; **48/50 = 96% aprobados** | Los dos fallos manuales se mantienen hasta retest, aunque el CI esté verde. |
+| Resultado integral incluyendo manuales | 48 aprobados, 2 fallidos; **48/50 = 96% aprobados** | Resultado posterior a la repetición manual del 2026-12-01; ambos fallos permanecen transferidos y abiertos. |
 | Automatización de casos aplicables | 48/48 = **100%**; brechas de automatización: 0; manual-only: 2 | Mide la clasificación del catálogo, no el resultado aprobado del catálogo completo. |
 | Backend Java JaCoCo | Líneas 250/484 = **51,65%**; ramas 115/366 = **31,42%**; instrucciones 38,53%; métodos 53,70% | La cobertura de ramas es la prioridad de mejora de pruebas. Fuente: `jacoco-html-build-11/`. |
 | Frontend Angular Karma | Líneas 105/148 = **70,95%**; ramas 18/39 = **46,15%**; statements 72,44%; funciones 58,62% | Fuente: `frontend-coverage-build-11/`. |
@@ -77,8 +77,8 @@ Son valores del entorno QA aislado y de los perfiles ejecutados; no predicen cap
 | Defecto | Casos / requisito | Estado y evidencia |
 | --- | --- | --- |
 | `DEF-ACC-004` | `TC-NF-ACC-002` | Cerrado para el hallazgo histórico de nombres programáticos. Separado de la falla de salida hablada. |
-| `DEF-ACC-012` | `TC-NF-ACC-003`, RNF01 | Abierto: Narrador no anunció error ni resultado en la observación manual del 30-11. Las regiones `alert/status` están implementadas y las verificaciones DOM pasaron; falta repetir con lector real. |
-| `DEF-ACC-010` | `TC-NF-ACC-011`, RNF01/CA30 | Abierto: observación manual reportó solo acceso a navegación. Se corrigió el enfoque del título cuando el detalle aparece tras respuesta API; `TC-NF-ACC-015` pasó en run 46579427327. Falta retest Narrador. |
+| `DEF-ACC-012` | `TC-NF-ACC-003`, RNF01 | Abierto, Alta: repetición del 01-12 confirma que Narrador no anuncia el error de usuario/credenciales ni el resultado de acceso correcto. No se informaron versiones/commit exacto ni audio/captura. |
+| `DEF-ACC-010` | `TC-NF-ACC-011`, RNF01/CA30 | Abierto, Alta: repetición del 01-12 confirma que Tab solo recorre controles superiores; no entra a tabla/detalle y Narrador no anuncia el pedido. `TC-NF-ACC-015` aprobado en CI valida otro alcance (foco DOM automatizado), no cierra la falla manual. |
 | `TC-F-026` | HU06, flujo de coordinación WhatsApp | Playwright y pruebas unitarias validan número comercial, número de pedido, productos/total y ausencia de datos de entrega; no envía automáticamente. TestLink `DM-50`/`testcaseid 238` creado en Draft; falta formalizar el criterio en el libro/anexo fuente y avanzar la revisión del caso. |
 
 La corrida anterior 46575641635 había fallado porque el detalle renderiza su título después de la respuesta API y el foco se intentaba antes de que existiera. La evidencia del diagnóstico y captura está en `evidencia-ci-2026-11-30/build-10-TC-NF-ACC-015-failure.json` y `github-build-10-TC-NF-ACC-015.png`. El candidato `619921f` espera el título con un `MutationObserver`; build 11 aprobó el caso que cubre lista→detalle→volver.
@@ -105,11 +105,11 @@ La corrida anterior 46575641635 había fallado porque el detalle renderiza su t�
 
 ## Acciones necesarias para cierre integral
 
-1. Actualizar/desplegar el stack QA local al commit `619921f` y ejecutar manualmente `TC-NF-ACC-003` y `TC-NF-ACC-011` con Narrador; guardar versiones, palabras anunciadas, foco y acta/captura/audio. No cerrar defectos solo por DOM/axe/Playwright.
+1. **Siguiente fase — remediación de accesibilidad:** reproducir en QA instrumentando DOM/foco/teclado y Narrador; corregir y añadir regresiones automatizadas para anuncios de login y acceso tabulado al pedido. Después volver a ejecutar CI y repetir manualmente ambos casos registrando versiones, commit, palabras anunciadas, foco y evidencia. No cerrar defectos solo por DOM/axe/Playwright.
 2. Actualizar/versionar el libro fuente de 49 a 50 casos y su anexo funcional con CHG-WA-001/CHG-WA-CA-001; después revisar/aprobar DM-50 en TestLink y publicar resultados si la integración está configurada.
 3. Cotejar el inventario v1.0 y su matriz requisito↔casos con responsables del requisito fuente; después calcular cobertura de requisitos aprobados por ID y no solo existencia de vínculo.
 4. Repetir tres corridas controladas de estabilidad en el commit/fingerprint final y entorno fijo antes de publicar una tasa de pruebas inestables del candidato.
 5. Mantener el triage y priorizar la mejora de ramas propuesta en `TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md`; volver a ejecutar CI para medir el cambio cuando se incorporen pruebas/correcciones.
 6. Tras una liberación productiva real, registrar versión, commit, fecha, ventana de observación y fuente de incidentes; solo entonces calcular defect leakage con numerador y denominador observables.
 
-**Conclusión:** el candidato `619921f` supera todas las suites automatizadas configuradas y el Quality Gate de GitHub Actions, incluido el flujo WhatsApp y el foco del detalle de pedidos. El inventario de requisitos está versionado y el caso TC-F-026 existe en TestLink como DM-50 Draft. La calidad alcanzada está demostrada para el alcance automatizado en QA. El cierre total de la rúbrica sigue condicionado a los dos retests Narrador, la ratificación del cambio en el libro/anexo funcional y TestLink, la medición comparable de estabilidad y, para leakage, una liberación productiva y ventana de defectos; leakage permanece bloqueado y sin porcentaje.
+**Conclusión y transición:** el candidato `619921f` supera las suites automatizadas configuradas y el Quality Gate en su alcance; la repetición manual demuestra que accesibilidad de login y seguimiento sigue sin cumplir. La fase 2 se cierra administrativamente como baseline, con 2 defectos altos abiertos y 96% de aprobación integral documentada. Se inicia la fase de remediación y cierre de brechas de rúbrica: corregir los dos flujos, agregar regresiones, repetir CI y Narrador, completar ratificación del caso WhatsApp en fuentes, estabilidad comparable y demás pendientes. La rúbrica aún no está al 100%; defect leakage permanece bloqueado y sin porcentaje hasta que exista liberación productiva.

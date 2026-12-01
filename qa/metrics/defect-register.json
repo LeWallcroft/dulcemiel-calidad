@@ -426,7 +426,7 @@
         "RNF01",
         "CA30"
       ],
-      "detail": "Observación manual del 2026-11-30: el usuario solo pudo recorrer la barra superior (pedidos, usuario, carrito y logo); no alcanzó contenido de seguimiento/detalle. En el candidato f3f132a se corrigió el foco de vistas enrutadas y Playwright automatizado valida navegación/estructura. Esto no cierra la observación con Narrador: sigue abierto hasta retest hablado y registro de versiones.",
+      "detail": "Repetición manual reportada el 2026-12-01: solo se detectan los botones superiores; Tab no entra a la tabla/detalle del pedido y Narrador no anuncia la selección ni los datos del pedido. No se proporcionaron versión exacta del navegador/Narrador, commit observado durante la locución ni captura/audio. La validación automatizada de foco/DOM no sustituye este fallo manual.",
       "source": "frontend/src/app/app.component.html; frontend/src/app/app.component.ts; frontend/src/app/modules/seguimiento (flujo probado)",
       "evidence_cases": [
         "TC-NF-ACC-011"
@@ -434,18 +434,18 @@
       "first_observed_run": "manual-narrator-2026-11-30",
       "module": "accesibilidad / seguimiento de pedidos",
       "version_detected": "commit local de la pila QA dmqa-phase2; el usuario no informó versión exacta",
-      "recorded_on": "2026-11-30",
+      "recorded_on": "2026-12-01",
       "first_observed_on": "2026-11-30",
       "deduplication_key": "DEF-ACC-010",
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
-      "last_reproduced_run": "manual-narrator-2026-11-30",
+      "last_reproduced_run": "manual-narrator-2026-12-01-user-reported",
       "evidence_files": [
-        "Observación manual comunicada en la conversación; sin captura/audio adjunto"
+        "Resultado de repetición manual comunicado por el usuario el 2026-12-01; sin captura/audio adjunto."
       ],
-      "latest_evidence_interpretation": "La corrección de foco tardío está verificada por Playwright en el candidato; el hallazgo se mantiene abierto hasta retest Narrador de nombres, anuncios y recorrido percibidos.",
-      "fix_status": "automated_fix_ci_verified_manual_narrator_retest_pending",
+      "latest_evidence_interpretation": "La repetición manual confirma que el recorrido tabulado no alcanza la tabla/detalle. DEF-ACC-010 permanece confirmado, abierto y Alta; requiere diagnóstico, corrección y retest Narrador.",
+      "fix_status": "automated_dom_ci_verified_manual_narrator_retest_failed",
       "implementation_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
-      "implementation_evidence": "TC-NF-ACC-015 aprobó en GitHub Actions build 11 / run 46579427327: foco de título después de la carga asíncrona y recorrido de teclado lista→detalle→volver. La observación manual original TC-NF-ACC-011 sigue fallida; el cierre requiere repetirla con Narrador.",
+      "implementation_evidence": "TC-NF-ACC-015 aprobó en GitHub Actions build 11 / run 46579427327 el foco de título y recorrido automatizado lista→detalle→volver. La repetición manual reportada el 2026-12-01 falló: Tab solo alcanza botones superiores y no llega a tabla/detalle. La automatización no cierra el defecto.",
       "verified_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
       "verified_runs": [
         "GitHub Actions build 11 / run 46579427327 — TC-NF-ACC-015 aprobado"
@@ -462,25 +462,25 @@
       "requirement_ids": [
         "RNF01"
       ],
-      "detail": "Observación comunicada por el usuario: botones, etiquetas y letras introducidas fueron reconocidos, pero los mensajes de error de ingreso y la confirmación/resultado de acceso no fueron anunciados por Narrador. La fecha exacta de la observación, versiones de navegador/Narrador y grabación no fueron proporcionadas; la observación se registró el 2026-11-30.",
+      "detail": "Repetición manual reportada el 2026-12-01: Narrador reconoce botones, etiquetas y letras introducidas, pero no detecta/anuncia el campo o mensaje de error por usuario/credenciales inválidas ni narra el resultado al iniciar sesión con credenciales correctas. No se proporcionaron versión exacta del navegador/Narrador, commit observado durante la locución ni captura/audio.",
       "source": "frontend/src/app/modules/auth/login/login.component.ts (mensajes de validación/resultado); causa raíz de salida hablada requiere retest",
       "evidence_cases": [
         "TC-NF-ACC-003"
       ],
       "first_observed_run": "manual-narrator-2026-11-30",
       "module": "accesibilidad / inicio de sesión",
-      "recorded_on": "2026-11-30",
+      "recorded_on": "2026-12-01",
       "first_observed_on": null,
       "deduplication_key": "DEF-ACC-012",
       "release_association": "Sin versión liberada ni ventana posliberación; no usar para leakage.",
-      "last_reproduced_run": "manual-narrator-2026-11-30",
+      "last_reproduced_run": "manual-narrator-2026-12-01-user-reported",
       "evidence_files": [
-        "Observación manual comunicada en la conversación; sin captura/audio adjunto"
+        "Resultado de repetición manual comunicado por el usuario el 2026-12-01; sin captura/audio adjunto."
       ],
-      "fix_status": "automated_dom_ci_verified_manual_narrator_retest_pending",
+      "fix_status": "automated_dom_ci_verified_manual_narrator_retest_failed",
       "implementation_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
-      "implementation_evidence": "La región role=alert/status y validación de login están en el candidato; Playwright TC-NF-ACC-015 aprobó en GitHub Actions build 11 / run 46579427327. La prueba valida DOM y navegación, no locución real; la observación manual del 2026-11-30 requiere retest con Narrador.",
-      "latest_evidence_interpretation": "La estructura de anuncios automatizada pasó; defecto abierto hasta confirmar con Narrador que se oyen el error y el resultado de acceso."
+      "implementation_evidence": "La región role=alert/status y validación de login del candidato pasaron verificaciones DOM automatizadas en GitHub Actions run 46579427327. La repetición manual reportada el 2026-12-01 falló para el anuncio de error y para el resultado del acceso correcto; la evidencia DOM no cierra el defecto.",
+      "latest_evidence_interpretation": "La repetición manual confirma falta de anuncios hablados para error y resultado de autenticación. DEF-ACC-012 permanece confirmado, abierto y Alta; requiere diagnóstico, corrección y retest Narrador."
     }
   ],
   "date_policy": "recorded_on es la fecha del registro estructurado; first_observed_on queda null cuando no consta en la evidencia original. No sustituir una fecha desconocida por la fecha de registro.",
@@ -501,12 +501,12 @@
       "TC-NF-ACC-003",
       "TC-NF-ACC-011"
     ],
-    "manual_case_status": "failed in the last user-reported observation; retest on candidate pending",
+    "manual_case_status": "TC-NF-ACC-003 y TC-NF-ACC-011 repetidos el 2026-12-01; ambos fallidos según resultado comunicado por usuario; navegador/Narrador, commit exacto observado y audio/captura no registrados.",
     "open_confirmed_defects": [
       "DEF-ACC-012",
       "DEF-ACC-010"
     ],
-    "interpretation": "CI aprobó 48/48 automatizados. Los dos resultados manuales previos continúan fallidos y abiertos; no se sustituyen por resultados DOM. El leakage sigue bloqueado por ausencia de release productivo y ventana/fuente de incidencias.",
+    "interpretation": "CI aprobó 48/48 IDs automatizados del commit 619921f. Las dos repeticiones manuales del 2026-12-01 fallaron y mantienen DEF-ACC-012 y DEF-ACC-010 abiertos. Fase 2 cerrada como baseline documentada y transferencia a remediación, no como 100% de aprobación. Leakage bloqueado: no hay liberación productiva ni ventana/fuente de incidencias.",
     "historical_jenkins_reference": {
       "build": 11,
       "result": "SUCCESS",

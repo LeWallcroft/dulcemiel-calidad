@@ -20,7 +20,8 @@ import { PedidosService } from '../../../peticiones/pedidos.service';
     </div>
 
     <section class="table-responsive" aria-labelledby="orders-heading" *ngIf="!loading && pedidos.length > 0">
-      <table class="table table-hover align-middle bg-white" aria-describedby="orders-table-caption">
+      <table class="table table-hover align-middle bg-white" tabindex="0" aria-describedby="orders-table-caption"
+        aria-label="Tabla de pedidos">
         <caption id="orders-table-caption" class="visually-hidden">Pedidos de tu cuenta, con fecha, total, estado y acceso al detalle.</caption>
         <thead>
           <tr>

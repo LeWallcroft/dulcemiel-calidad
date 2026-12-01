@@ -493,7 +493,10 @@ def case_tc_acc_015(ctx: CaseContext) -> None:
     ctx.page.keyboard.press("Enter")
     ctx.page.wait_for_url(lambda url: "/seguimiento/" in url and url.rstrip("/").split("/")[-1].isdigit(), timeout=20000)
     expect(ctx.page.locator("main h1")).to_be_focused()
-    expect(ctx.page.get_by_role("table")).to_be_visible()
+    order_table = ctx.page.get_by_role("table", name=re.compile(r"Productos del pedido PED-"))
+    expect(order_table).to_be_visible()
+    focus_via_tab(ctx.page, order_table)
+    expect(order_table).to_be_focused()
     expect(ctx.page.get_by_role("columnheader", name="Producto")).to_be_visible()
     expect(ctx.page.get_by_role("columnheader", name="Cantidad")).to_be_visible()
     back = ctx.page.get_by_role("link", name="Volver a mis pedidos")
@@ -512,7 +515,7 @@ def case_tc_acc_015(ctx: CaseContext) -> None:
         ctx.page.get_by_role("heading", name=heading, exact=True).wait_for()
         expect(ctx.page.locator("main h1")).to_be_focused()
         expect(link).to_have_class(re.compile(r"\bactive\b"), timeout=5000)
-    ctx.detail = "Pedido de prueba recorrió lista/detalle/volver por teclado; tablas con encabezados y el título principal recibió foco al cambiar de ruta."
+    ctx.detail = "Pedido de prueba recorrió lista/detalle/volver por teclado; tabla de detalle enfocada por Tab con nombre accesible, encabezados presentes y título principal enfocado al cambiar de ruta."
 
 
 CASES = [

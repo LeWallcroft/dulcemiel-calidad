@@ -11,8 +11,10 @@ import { AuthService } from '../../../autenticaciones/auth.service';
         <h1>Iniciar sesion</h1>
         <p>Accede para comprar, revisar tu carrito y seguir tus pedidos.</p>
 
-        <div class="alert alert-danger" role="alert" aria-live="assertive" *ngIf="error">{{ error }}</div>
-        <div class="alert alert-success" role="status" aria-live="polite" *ngIf="success">{{ success }}</div>
+        <div id="login-feedback" class="alert alert-danger" role="alert" aria-live="assertive"
+          aria-atomic="true" tabindex="-1" [hidden]="!error">{{ error }}</div>
+        <div id="login-success" class="alert alert-success" role="status" aria-live="polite"
+          aria-atomic="true" tabindex="-1" [hidden]="!success">{{ success }}</div>
 
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="mb-3">
@@ -78,11 +80,12 @@ export class LoginComponent {
         this.success = 'Inicio de sesion exitoso. Abriendo tu cuenta.';
         window.setTimeout(() => {
           void this.router.navigate([this.authService.canAccessAdmin() ? '/dashboard' : '/productos']);
-        }, 900);
+        }, 3000);
       },
       error: (err) => {
         this.error = err.error?.message || 'No se pudo iniciar sesion.';
         this.loading = false;
+        window.setTimeout(() => document.getElementById('login-feedback')?.focus(), 0);
       }
     });
   }
