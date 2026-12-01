@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductosController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">ProductosController.java</span></div><h1>ProductosController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import com.dulcemiel.backend.model.AuthUser;
+import com.dulcemiel.backend.service.ImageUrlService;
+import com.dulcemiel.backend.service.JwtService;
+import com.dulcemiel.backend.service.ResponseService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.SqlParameterValue;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.Types;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/productos&quot;)
+public class ProductosController {
+    private final JdbcTemplate jdbc;
+    private final JwtService jwt;
+    private final ImageUrlService images;
+    private final ResponseService responses;
+
+<span class="fc" id="L29">    public ProductosController(JdbcTemplate jdbc, JwtService jwt, ImageUrlService images, ResponseService responses) {</span>
+<span class="fc" id="L30">        this.jdbc = jdbc;</span>
+<span class="fc" id="L31">        this.jwt = jwt;</span>
+<span class="fc" id="L32">        this.images = images;</span>
+<span class="fc" id="L33">        this.responses = responses;</span>
+<span class="fc" id="L34">    }</span>
+
+    @GetMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; list(HttpServletRequest request) {
+<span class="nc" id="L38">        var rows = jdbc.queryForList(&quot;SELECT id, nombre, descripcion, precio, stock, categoria, estado, fecha_actualizacion, CAST(CASE WHEN imagen_data IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_imagen FROM productos WHERE estado = 'disponible'&quot;);</span>
+<span class="nc" id="L39">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, rows.stream().map(row -&gt; images.product(request, row)).toList());</span>
+    }
+
+    @GetMapping(&quot;/admin/todos&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; listAll(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization, HttpServletRequest request) {
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (!isAdmin(authorization)) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L45">        var rows = jdbc.queryForList(&quot;SELECT id, nombre, descripcion, precio, stock, categoria, estado, fecha_actualizacion, CAST(CASE WHEN imagen_data IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_imagen FROM productos ORDER BY fecha_creacion DESC&quot;);</span>
+<span class="nc" id="L46">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, rows.stream().map(row -&gt; images.product(request, row)).toList());</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; get(@PathVariable Integer id, HttpServletRequest request) {
+<span class="nc" id="L51">        var rows = jdbc.queryForList(&quot;SELECT id, nombre, descripcion, precio, stock, categoria, estado, fecha_creacion, fecha_actualizacion, CAST(CASE WHEN imagen_data IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_imagen FROM productos WHERE id = ?&quot;, id);</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (rows.isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Producto no encontrado&quot;);</span>
+<span class="nc" id="L53">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, images.product(request, rows.get(0)));</span>
+    }
+
+    @PostMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; create(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @RequestParam Map&lt;String, String&gt; body,
+                                               @RequestParam(value = &quot;imagen&quot;, required = false) MultipartFile image) throws IOException {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (!isAdmin(authorization)) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="fc" id="L61">        String error = validateProduct(body.get(&quot;nombre&quot;), body.get(&quot;precio&quot;), body.get(&quot;stock&quot;), &quot;disponible&quot;);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (error != null) return responses.error(HttpStatus.BAD_REQUEST, error);</span>
+<span class="fc" id="L63">        Integer id = jdbc.queryForObject(&quot;&quot;&quot;</span>
+                INSERT INTO productos (nombre, descripcion, precio, stock, categoria, imagen_data, imagen_mime, imagen_nombre)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?); SELECT CAST(SCOPE_IDENTITY() AS INT)
+<span class="fc" id="L66">                &quot;&quot;&quot;, Integer.class, body.get(&quot;nombre&quot;), emptyToNull(body.get(&quot;descripcion&quot;)), body.get(&quot;precio&quot;), body.get(&quot;stock&quot;), emptyToNull(body.get(&quot;categoria&quot;)),</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">                new SqlParameterValue(Types.VARBINARY, imageBytes(image)), image == null ? null : image.getContentType(), image == null ? null : image.getOriginalFilename());</span>
+<span class="fc" id="L68">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Producto creado exitosamente&quot;, &quot;productId&quot;, id);</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; update(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @PathVariable Integer id,
+                                               @RequestParam Map&lt;String, String&gt; body,
+                                               @RequestParam(value = &quot;imagen&quot;, required = false) MultipartFile image) throws IOException {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (!isAdmin(authorization)) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L77">        String estado = body.getOrDefault(&quot;estado&quot;, &quot;disponible&quot;);</span>
+<span class="nc" id="L78">        String error = validateProduct(body.get(&quot;nombre&quot;), body.get(&quot;precio&quot;), body.get(&quot;stock&quot;), estado);</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (error != null) return responses.error(HttpStatus.BAD_REQUEST, error);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (jdbc.queryForList(&quot;SELECT id FROM productos WHERE id = ?&quot;, id).isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Producto no encontrado&quot;);</span>
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        if (image == null || image.isEmpty()) {</span>
+<span class="nc" id="L82">            jdbc.update(&quot;UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ? WHERE id = ?&quot;,</span>
+<span class="nc" id="L83">                    body.get(&quot;nombre&quot;), emptyToNull(body.get(&quot;descripcion&quot;)), body.get(&quot;precio&quot;), body.get(&quot;stock&quot;), emptyToNull(body.get(&quot;categoria&quot;)), estado, id);</span>
+        } else {
+<span class="nc" id="L85">            jdbc.update(&quot;UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, categoria = ?, estado = ?, imagen_data = ?, imagen_mime = ?, imagen_nombre = ? WHERE id = ?&quot;,</span>
+<span class="nc" id="L86">                    body.get(&quot;nombre&quot;), emptyToNull(body.get(&quot;descripcion&quot;)), body.get(&quot;precio&quot;), body.get(&quot;stock&quot;), emptyToNull(body.get(&quot;categoria&quot;)), estado,</span>
+<span class="nc" id="L87">                    image.getBytes(), image.getContentType(), image.getOriginalFilename(), id);</span>
+        }
+<span class="nc" id="L89">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Producto actualizado exitosamente&quot;);</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; delete(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization, @PathVariable Integer id) {
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (!isAdmin(authorization)) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L95">        Number assigned = jdbc.queryForObject(&quot;SELECT COUNT(*) FROM detalles_pedido WHERE producto_id = ?&quot;, Number.class, id);</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed.">        if (assigned != null &amp;&amp; assigned.intValue() &gt; 0) {</span>
+<span class="nc" id="L97">            return responses.error(HttpStatus.CONFLICT, &quot;No se puede eliminar este producto porque ya esta asignado a uno o mas pedidos. Cambia su estado a discontinuado para ocultarlo del catalogo.&quot;);</span>
+        }
+<span class="nc" id="L99">        int rows = jdbc.update(&quot;DELETE FROM productos WHERE id = ?&quot;, id);</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Producto no encontrado&quot;);</span>
+<span class="nc" id="L101">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Producto eliminado exitosamente&quot;);</span>
+    }
+
+    private boolean isAdmin(String authorization) {
+<span class="fc" id="L105">        AuthUser user = jwt.parse(authorization);</span>
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">        return user != null &amp;&amp; user.canAdmin();</span>
+    }
+
+    private static String validateProduct(String nombre, String precio, String stock, String estado) {
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">        if (nombre == null || nombre.trim().isEmpty()) return &quot;El nombre del producto es requerido&quot;;</span>
+        try {
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            BigDecimal amount = new BigDecimal(precio == null ? &quot;&quot; : precio.trim());</span>
+<span class="fc bfc" id="L113" title="All 6 branches covered.">            if (amount.signum() &lt; 0 || amount.scale() &gt; 2 || amount.compareTo(new BigDecimal(&quot;99999999.99&quot;)) &gt; 0) {</span>
+<span class="fc" id="L114">                return &quot;El precio debe estar entre 0 y 99999999.99 con máximo dos decimales&quot;;</span>
+            }
+<span class="fc" id="L116">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L117">            return &quot;El precio debe ser un número válido&quot;;</span>
+<span class="fc" id="L118">        }</span>
+        try {
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            int units = new BigDecimal(stock == null ? &quot;&quot; : stock.trim()).intValueExact();</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (units &lt; 0) return &quot;El stock debe ser mayor o igual a 0&quot;;</span>
+<span class="fc" id="L122">        } catch (NumberFormatException | ArithmeticException ex) {</span>
+<span class="fc" id="L123">            return &quot;El stock debe ser un entero válido&quot;;</span>
+<span class="fc" id="L124">        }</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (!List.of(&quot;disponible&quot;, &quot;agotado&quot;, &quot;discontinuado&quot;).contains(estado)) return &quot;El estado del producto no es valido&quot;;</span>
+<span class="fc" id="L126">        return null;</span>
+    }
+
+    private static Object emptyToNull(String value) {
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        return value == null || value.isBlank() ? null : value;</span>
+    }
+
+    private static byte[] imageBytes(MultipartFile image) throws IOException {
+<span class="pc bpc" id="L134" title="3 of 4 branches missed.">        return image == null || image.isEmpty() ? null : image.getBytes();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

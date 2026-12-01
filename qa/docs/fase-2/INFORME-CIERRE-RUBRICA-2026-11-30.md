@@ -1,74 +1,114 @@
-# Informe de calidad y validación de la nueva rúbrica
+# Informe de validación y cierre técnico de fase 2
 
-**Proyecto:** Dulce Miel. **Versión de CI evaluada:** `6cc0428c703caf7ecd56b8b8630a01f68158a221` (código de aplicación `b1908ca`, más suite de seguridad y documentación). **Cambio posterior en validación local:** coordinación de pago por WhatsApp. **Entorno:** SQL Server, Spring Boot y Angular en Docker Compose QA aislado; datos sintéticos. Azure no es productivo ni tiene usuarios naturales. **Fecha:** 30 de noviembre de 2026.
+**Proyecto:** Dulce Miel
+**Actualización:** 1 de diciembre de 2026
+**Versión de aplicación evaluada:** `619921f397c0441147ae4780d0cf7af9c35ebc92`
+**CI:** GitHub Actions, build 11, [run 46579427327](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46579427327), Quality Gate **SUCCESS**.
+**Entorno:** QA aislado en Docker Compose, datos sintéticos. Azure es no productivo y no tiene usuarios naturales.
 
-### Accesos de revisión manual QA
+## Dictamen
 
-La pila efímera `dmqa-phase2` se recreó para restaurar cuentas de prueba. La causa era doble: los hashes heredados de `schema.sql` no correspondían a las contraseñas temporales publicadas para Azure, y la semilla `qa/infra/seed.sql` solo insertaba `qa_admin@example.test` sin una contraseña conocida. Se agregaron tres cuentas sintéticas con hashes BCrypt documentados en la semilla y las contraseñas de [`credenciales-manuales.qa.json`](../../infra/credenciales-manuales.qa.json). Se reconstruyó la imagen init antes de recrear la base porque Docker estaba reutilizando la copia anterior de la semilla.
+La verificación automatizada del candidato terminó correctamente: 48/48 IDs automatizados aprobados, las suites y seis perfiles K6 aprobaron, y el Quality Gate quedó verde. Las observaciones manuales vigentes de lector de pantalla siguen fallidas para `TC-NF-ACC-003` y `TC-NF-ACC-011`; se registran como dos defectos altos abiertos y requieren retest Narrador sobre el candidato actualizado. Por eso la fase tiene evidencia técnica completa para el alcance automatizado, pero no se declara el 100% de aceptación integral ni el 100% de la rúbrica.
 
-Las tres cuentas responden HTTP 200 con su rol esperado; además administrador y cliente iniciaron sesión desde `http://127.0.0.1:4202/`. Los datos de acceso son solo para QA local y no se deben usar en Azure/producción. El servicio `dmqa-phase2-manual-proxy` debe seguir activo para esa URL.
+## Identificación y fuentes de evidencia
 
-## Dictamen verificable
+| Elemento | Identificador y fuente |
+| --- | --- |
+| Commit y rama | `619921f397c0441147ae4780d0cf7af9c35ebc92`, `qa/phase2-coverage` |
+| Quality Gate | [GitHub Actions run 46579427327](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46579427327) |
+| Resultados por ID | [current-run.json](evidencia-ci-2026-12-01/github-current-run.json) |
+| Métricas JSON / HTML | [quality-summary.json](evidencia-ci-2026-12-01/github-quality-summary.json) · [quality-report.html](evidencia-ci-2026-12-01/github-quality-report.html) |
+| Artefactos por suite | [build-11-3460cc0c](evidencia-ci-2026-12-01/build-11-3460cc0c/) |
+| Matriz integral | [Matriz de 50 casos](MATRIZ-INTEGRAL-50-CASOS-2026-11-30.md) |
+| Defectos reconciliados | [Registro de defectos](../../metrics/defect-register.json) |
+| Release y leakage | [release-observation.json](../../metrics/release-observation.json) |
+| Estabilidad | [stability-baseline.json](../../metrics/stability-baseline.json) y baseline histórico |
+| Manual Narrador | [Procedimiento y resultados manuales](PROCEDIMIENTO-NARRADOR.md) |
+| Automatización | [Workflow GitHub Actions](../../../.github/workflows/quality.yml) |
 
-[GitHub Actions run 46357235399](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46357235399) y [Jenkins #11](http://localhost:8080/job/DulceMiel-QA/11/) terminaron **SUCCESS** con el mismo SHA para la versión base. El [resumen GitHub](evidencia-ci-2026-11-30/github-quality-summary.json), [resumen Jenkins](evidencia-ci-2026-11-30/jenkins-quality-summary.json) y sus [resultados por ID](evidencia-ci-2026-11-30/github-current-run.json) / [Jenkins](evidencia-ci-2026-11-30/jenkins-current-run.json) concuerdan en **47/47 IDs automatizados aprobados** del catálogo base de 49 casos. La [matriz integral ampliada](MATRIZ-INTEGRAL-50-CASOS-2026-11-30.md) incluye el nuevo `TC-F-026`; tras integrar el cambio, la corrida GitHub [46523645577](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46523645577) falló el Quality Gate por la credencial sintética obsoleta de Newman y la expectativa de navegación automática antigua en `TC-NF-ACC-010`. El [diagnóstico reproducible](evidencia-ci-2026-11-30/build-5-failure-diagnosis.json) documenta ambas causas y las correcciones incorporadas. La repetición completa de CI queda pendiente. El subconjunto base con resultado sigue en 47/49 = **95,92%**; no se presenta como tasa del catálogo ampliado. Las pruebas unitarias locales pasan 10/10 y `ng build` termina correctamente. No se afirma 100% de todos los objetivos ni de toda la rúbrica.
+El libro fuente `Registro_Casos_Prueba_Dulce_Miel_ACTUAL.xlsx` contiene 49 casos originales; el SHA-256 verificado es `12b95ca32f18a48119c3f72cb3f815c255b90e71b1b94c797cfb955c9464846f`. `TC-F-026` amplía el alcance por la coordinación del pago en WhatsApp solicitada por el usuario. El flujo está en la matriz y mapa local, pero falta incorporarlo al libro externo y obtener un `testcaseid` real en TestLink. No se inventó un identificador.
 
-## Trazabilidad de pruebas y herramientas
+## Pruebas integradas
 
-| Familia | Evidencia de ambos CI | Resultado e interpretación |
+| Tipo | Herramienta y resultado del build 11 | Evidencia y límite |
 | --- | --- | --- |
-| Unitarias e integración SQL/API | Surefire, JaCoCo, Karma; `ApiSqlServerIntegrationTest` | Maven 31/31, incluidos 12/12 métodos SQL; Angular 8/8. Los métodos SQL están dentro de los 31, no se suman otra vez. |
-| Integración API | Newman, 32 solicitudes | 33/33 aserciones; el conteo es de aserciones y no de IDs únicos. |
-| Aceptación y funcionales | Behave/Selenium y Playwright | 10/10 escenarios Behave y 14/14 casos Playwright. El `current-run.json` desduplica el catálogo a 47 IDs. |
-| Accesibilidad y compatibilidad | axe-core y Playwright | 9/9 rutas axe sin violaciones ni comprobaciones inconclusas; 1/1 prueba compuesta de motores y viewports. La lectura hablada necesita verificación humana. |
-| Seguridad | Suite API independiente RNF02 | 6/6 controles de autenticación/autorización, [JUnit GitHub](evidencia-ci-2026-11-30/github-security-junit.xml), [JUnit Jenkins](evidencia-ci-2026-11-30/jenkins-security-junit.xml) y [alcance](SEGURIDAD-RNF02.md). |
-| Rendimiento, carga y estrés | K6, seis perfiles | 6/6 perfiles; 30/30 umbrales. Incluye humo, base, moderado, estrés progresivo, pico y sostenida. [Estrés GitHub](evidencia-ci-2026-11-30/github-k6-stress-summary.json), [sostenida GitHub](evidencia-ci-2026-11-30/github-k6-sustained-summary.json), [estrés Jenkins](evidencia-ci-2026-11-30/jenkins-k6-stress-summary.json), [sostenida Jenkins](evidencia-ci-2026-11-30/jenkins-k6-sustained-summary.json). |
-| Análisis estático | SpotBugs y compilador TypeScript | 9 hallazgos Java existentes frente a la línea base, 0 nuevos; 0 diagnósticos TypeScript. Los 9 requieren revisión, no son automáticamente 9 defectos del registro. |
+| Unitarias backend | Maven/Surefire: 31/31 aprobadas | JUnit XML en `evidencia-ci-2026-12-01/surefire-build-11/`. Incluye pruebas de controladores, servicios y JWT. |
+| Integración API/SQL | JUnit con SQL Server aislado: 12 métodos dentro de las 31; Newman: 33/33 aserciones | `ApiSqlServerIntegrationTest.xml` y `api/newman.json`. Los métodos SQL no se suman por segunda vez al total backend. |
+| Unitarias frontend | Angular/Karma: 10/10 aprobadas | Cobertura HTML y log en `frontend-coverage-build-11/`. |
+| Aceptación y funcionales | Behave/Selenium 10/10; Playwright 15/15; 48/48 IDs únicos del catálogo automatizados aprobados | [current-run por ID](evidencia-ci-2026-12-01/github-current-run.json), XML y capturas dentro de `build-11-3460cc0c/`. `TC-F-026` aprobó el contrato del enlace y la privacidad del borrador WhatsApp. |
+| Accesibilidad automática | axe-core: 9/9 rutas sin violaciones reportadas; casos Playwright de teclado/foco aprobados | El DOM, axe y teclado no acreditan por sí solos qué anuncia Narrador. |
+| Compatibilidad | Playwright multi-browser/viewport: 1/1 prueba compuesta | Informe `compatibility/` dentro de los artefactos. |
+| Seguridad API | RNF02: 6/6 aprobadas | `security/junit.xml`, `security/results.json`; alcance descrito en [SEGURIDAD-RNF02.md](SEGURIDAD-RNF02.md). |
+| Carga, rendimiento y estrés | K6: 6 perfiles, 5/5 umbrales cada uno (30/30) | Resúmenes completos `k6-*/summary.json` en los artefactos. Solo representa los patrones medidos en QA. |
+| Estática | SpotBugs: 9 hallazgos existentes, 0 nuevos; TypeScript: 0 diagnósticos | [SpotBugs XML](evidencia-ci-2026-12-01/spotbugs-build-11.xml), [TypeScript JSON](evidencia-ci-2026-12-01/typescript-analysis-build-11.json). Las nueve alertas heredadas requieren triage; prioridad del analizador no equivale a severidad de producto. |
+| Pipeline | GitHub Actions: todas las suites y Quality Gate en SUCCESS. Jenkins #11 solo corresponde a un commit anterior | TestLink validó el mapa en modo seco; publicación externa omitida intencionalmente por falta del ID externo de `TC-F-026`. No se presenta Jenkins como validación del commit actual. |
 
-Los reportes visuales [GitHub](evidencia-ci-2026-11-30/github-quality-report.html) y [Jenkins](evidencia-ci-2026-11-30/jenkins-quality-report.html) incluyen tablas por suite, cobertura, umbrales, trazabilidad de objetivos y fuentes. TestLink validó el mapa de IDs; la publicación externa se dejó desactivada en Jenkins y no se interpreta como un caso fallido. Los artefactos completos permanecen en ambas corridas CI.
+## Métricas verificables
 
-## Métricas con denominador y alcance
-
-| Indicador | Resultado | Límite |
+| Indicador | Resultado | Interpretación |
 | --- | ---: | --- |
-| Aprobación de IDs automatizados ejecutados | 47/47 = **100%** en ambos CI | Dos casos manuales no entran en el denominador. |
-| Aprobación de casos base con resultado | 47/49 = **95,92%** | Versión base; dos casos manuales fallidos después del CI. |
-| Cobertura de resultado de catálogo ampliado | 49/50 = **98,00%** | Estado de base más retest manual: 47 aprobados, 2 fallidos; `TC-F-026` tiene unitarias pero espera CI completo tras las correcciones. |
-| Automatización de casos aplicables | Catálogo base CI 47/47 = **100%**; clasificación ampliada 48/48 = **100%** | Dos casos exclusivamente manuales excluidos. `TC-F-026` tiene Playwright y pruebas unitarias; aún no hay ejecución CI verde de la ampliación. |
-| JaCoCo Java, líneas / ramas | 250/484 = **51,65%** / 115/366 = **31,42%** | Cobertura de código; el 100% de aprobación no la reemplaza. |
-| Karma Angular, líneas / ramas | 68/93 = **73,12%** / 14/25 = **56,00%** | Línea base del CI de la versión evaluada; las métricas de cobertura no se recalcularon con las dos pruebas nuevas locales. |
-| Flaky en muestra controlada | 0/14 = **0%**, tres repeticiones sin reintentos | Fingerprint de aplicación y runner coincide; no se extrapola a todos los casos. |
-| Defectos confirmados asociados a fallos de esta corrida | **0/47** | Es un conteo observado del build, no el histórico del registro ni una prueba de ausencia de defectos. |
-| Registro de defectos tras retest manual | **10 cerrados; 2 abiertos (ambos Alta)** | `DEF-ACC-004` reabierto y `DEF-ACC-010` abierto. Los informes CI anteriores contienen una instantánea previa al retest manual. |
-| Pruebas locales posteriores al cambio WhatsApp | **10/10 unitarias aprobadas; build aprobado** ([detalle](evidencia-local-2026-11-30/TC-F-026-validacion-local.json)) | Chrome Headless y `ng build`; no reemplaza CI ni la aceptación del clic que abre WhatsApp. El build reportó advertencias de estilo ya existentes. |
-| Defect leakage | **N/A; bloqueado** | Sin versión liberada, fecha, ventana y fuente de incidentes productivos. `null` no representa 0%. |
+| Casos automatizados ejecutados | 48/48 = **100% aprobados** | Tasa de esta corrida sobre IDs automatizados únicos. |
+| Cobertura automatizada del catálogo | 48/50 = **96%** | Dos casos exigen observación humana con lector de pantalla. |
+| Resultado integral incluyendo manuales | 48 aprobados, 2 fallidos; **48/50 = 96% aprobados** | Los dos fallos manuales se mantienen hasta retest, aunque el CI esté verde. |
+| Automatización de casos aplicables | 48/48 = **100%**; brechas de automatización: 0; manual-only: 2 | Mide la clasificación del catálogo, no el resultado aprobado del catálogo completo. |
+| Backend Java JaCoCo | Líneas 250/484 = **51,65%**; ramas 115/366 = **31,42%**; instrucciones 38,53%; métodos 53,70% | La cobertura de ramas es la prioridad de mejora de pruebas. Fuente: `jacoco-html-build-11/`. |
+| Frontend Angular Karma | Líneas 105/148 = **70,95%**; ramas 18/39 = **46,15%**; statements 72,44%; funciones 58,62% | Fuente: `frontend-coverage-build-11/`. |
+| Defectos del registro | 14 únicos: **12 cerrados, 2 abiertos**; abiertos: 2 Alta, 0 Media, 0 Baja | `DEF-ACC-012` (anuncio hablado de login) y `DEF-ACC-010` (recorrido con Narrador en pedidos). El foco tras carga API sí pasó Playwright; falta validación Narrador para cerrar. |
+| Defectos confirmados enlazados a fallos automatizados del build | 0/48 = 0 observados en esta corrida | No es el total de defectos abiertos ni una métrica de leakage. Los 2 abiertos provienen de resultados manuales. |
+| Estabilidad del candidato | **No comparable / tasa N/A** | El fingerprint del candidato difiere de las muestras repetidas previas. La muestra más reciente fue 0/14 en 3 repeticiones sobre `b1908caf55c472608dd8ef1d32c6e3562c59cbaf`; la histórica anterior fue 0/8 en 3 repeticiones sobre `39bbd975c3bd9781d01a8754402373d0e90ee981`. Ninguna tasa se atribuye a `619921f`; no extrapolar. |
+| Defect leakage | **Bloqueado; porcentaje no calculado** | No existe versión productiva liberada, ventana cerrada ni fuente de incidencias confirmadas. El JSON conserva `rate_pct`, numerador y denominador en `null`; no significa 0%. |
 
-El estrés de GitHub alcanzó 600 VUs, 5/5 umbrales, p95 de solicitud 10,89 ms y 0% de errores medidos; el pico alcanzó 1000 VUs, 5/5 umbrales, p95 320,98 ms y 0% de errores. La carga sostenida usó 100 VUs durante 10 minutos y aprobó 5/5 umbrales. Son resultados de QA aislado para esos patrones y no una predicción de capacidad productiva.
+### Rendimiento medido
 
-## Defectos, causas y riesgos
+| Perfil | VUs máximos / duración | p95 de solicitud | Errores | Umbrales |
+| --- | ---: | ---: | ---: | ---: |
+| Humo | 1 / 30 s | 5,49 ms | 0% | 5/5 |
+| Línea base | 3 / 2 min | 6,87 ms | 0% | 5/5 |
+| Moderado | 8 / 3 min | 5,92 ms | 0% | 5/5 |
+| Estrés progresivo | 600 / 4 min | 10,08 ms | 0% | 5/5 |
+| Pico | 1000 / 51 s | 335,13 ms | 0% | 5/5 |
+| Sostenido | 100 / 10 min | 4,89 ms | 0% | 5/5 |
 
-Se reconciliaron por CI los siete defectos que seguían abiertos tras fase 1. El retest manual reabrió `DEF-ACC-004` por los mensajes de login que Narrador no anuncia y abrió `DEF-ACC-010` por el contenido de pedidos inalcanzable mediante el recorrido probado. El [registro](../../metrics/defect-register.json) conserva ambas observaciones con severidad alta. Axe/DOM verifican nombres y relaciones programáticas; no sustituyen la comprobación de los anuncios hablados ni del recorrido manual.
+Son valores del entorno QA aislado y de los perfiles ejecutados; no predicen capacidad productiva.
 
-Las causas técnicas corregidas incluyen validaciones numéricas y rechazo sin mutación, reserva condicional de stock para dos compras concurrentes, asociaciones de etiquetas/errores y estado activo de navegación. Su retest está en [resultados de fase 2](MATRIZ-Y-RESULTADOS-2026-11-29.md), JUnit SQL y los dos pipelines. El riesgo de dependencias sigue abierto: [auditoría `npm audit --omit=dev`](evidencia-seguridad-2026-11-30/frontend-npm-audit-prod.json) señaló 8 paquetes Angular de producción (4 altos, 4 moderados, 0 críticos). Esas alertas necesitan triage de ruta de uso y una migración mayor controlada; no se suman como defectos explotables confirmados. La suite API 6/6 no cubre ese riesgo.
+## Trazabilidad y defectos reconciliados
 
-El flujo esperado confirmado por el usuario es coordinar el pago por WhatsApp después de llenar el carrito. El checkout se actualizó para que, después de crear el pedido, muestre **Coordinar pago por WhatsApp** dirigido a `+51 969892789`, con número de pedido, resumen de productos y total confirmado por el servidor. No incluye teléfono, dirección, email ni notas personales; el pedido permanece registrado y seguimiento queda disponible. No se afirma que el pago se complete en el sitio ni se envía el mensaje automáticamente. Las pruebas unitarias validan enlace/contenido y Playwright comprueba el contrato del enlace en QA; falta repetir CI y revisar manualmente que el navegador abra el borrador correcto. `TC-F-026` ya está en el mapa interno, pero no tiene todavía un `testcaseid` externo: el publicador TestLink lo deja bloqueado hasta registrarlo, sin inventar identificadores.
-
-## Objetivos y criterio de cierre
-
-| Objetivo | Evidencia actual | Dictamen |
+| Defecto | Casos / requisito | Estado y evidencia |
 | --- | --- | --- |
-| OE1 · historias y criterios | La matriz referencia HU01–HU09 y CA01–CA34 sin huecos en esa secuencia. | Trazabilidad del catálogo demostrada; falta cotejar una fuente canónica independiente/versionada para declarar cobertura del 100% de requisitos. |
-| OE2 · diseño de casos | 50 filas con los ocho campos exigidos e IDs únicos; incluye `TC-F-026` nuevo. | Integridad documentada; formalizar su CA en el inventario canónico y registrar un testcaseid real en TestLink. |
-| OE3 · unidad, integración y TDD | 31/31 backend y 12/12 SQL dentro de ellos (CI base); 10/10 unitarias frontend locales tras cambio. | Pruebas locales pasan; cobertura de ramas Java 31,42% es prioridad de mejora. |
-| OE4 · funcional y aceptación | 47/47 IDs automatizados aprobados en CI base; 2 fallidos manuales; WhatsApp probado unitariamente y con Playwright añadido. | No aprobado integralmente hasta CI verde de la ampliación y retest manual del enlace; los casos ACC003/011 siguen fallidos. |
-| OE5 · no funcional | K6 6/6, axe 9/9, compatibilidad 1/1, seguridad API 6/6. | Alcance medido aprobado; lector de pantalla y dependencias pendientes. |
-| OE6 · automatización y CI/CD | Base: 47/47 casos aplicables automatizados en CI; con `TC-F-026`, 47/48 (97,92%) clasificados como automatizados. Jenkins y GitHub Actions SUCCESS en la versión base. | Supera la meta de automatización ≥75%; ejecutar la nueva ruta en ambos CI antes de declarar completa su evidencia. |
-| OE7 · métricas | Cobertura, aprobación, defectos/severidad, estática, K6, flaky y automatización con fuentes. | Reporte verificable; leakage no calculable sin release. No se inventa porcentaje global sin ponderación de la rúbrica. |
+| `DEF-ACC-004` | `TC-NF-ACC-002` | Cerrado para el hallazgo histórico de nombres programáticos. Separado de la falla de salida hablada. |
+| `DEF-ACC-012` | `TC-NF-ACC-003`, RNF01 | Abierto: Narrador no anunció error ni resultado en la observación manual del 30-11. Las regiones `alert/status` están implementadas y las verificaciones DOM pasaron; falta repetir con lector real. |
+| `DEF-ACC-010` | `TC-NF-ACC-011`, RNF01/CA30 | Abierto: observación manual reportó solo acceso a navegación. Se corrigió el enfoque del título cuando el detalle aparece tras respuesta API; `TC-NF-ACC-015` pasó en run 46579427327. Falta retest Narrador. |
+| `TC-F-026` | HU06, flujo de coordinación WhatsApp | Playwright y pruebas unitarias validan número comercial, número de pedido, productos/total y ausencia de datos de entrega; no envía automáticamente. Alta formal del caso e ID TestLink externo pendientes. |
 
-## Acciones restantes y conclusión
+La corrida anterior 46575641635 había fallado porque el detalle renderiza su título después de la respuesta API y el foco se intentaba antes de que existiera. La evidencia del diagnóstico y captura está en `evidencia-ci-2026-11-30/build-10-TC-NF-ACC-015-failure.json` y `github-build-10-TC-NF-ACC-015.png`. El candidato `619921f` espera el título con un `MutationObserver`; build 11 aprobó el caso que cubre lista→detalle→volver.
 
-1. Corregir y repetir `TC-NF-ACC-003` y `TC-NF-ACC-011` con Narrador; registrar versiones, palabras anunciadas, foco y evidencia de voz o acta. Reproducir el bloqueo de pedidos para aislar la causa en foco, estructura o contenido.
-2. Ejecutar CI sobre la implementación de WhatsApp y retestar en navegador QA que, tras crear el pedido, el enlace abra `wa.me` con número y mensaje correctos. El usuario debe verificar el borrador, sin enviarlo durante la prueba.
-3. Revisar las alertas Angular de producción por ruta de uso y planificar la migración mayor en una rama separada, con regresión de interfaz y seguridad. Incrementar pruebas de ramas Java a partir de los caminos sin cubrir de JaCoCo.
-4. Versionar la lista canónica de historias y criterios y cotejarla con la matriz. Tras una liberación productiva real, registrar commit, fecha, ventana cerrada y fuente de incidencias para calcular leakage con denominador válido.
+## Riesgos y mejoras técnicas basadas en evidencia
 
-**Conclusión:** la versión base logró dos pipelines verdes y 47/47 casos automatizados aprobados. En la versión ampliada, una corrida integral encontró y evidenció dos problemas de automatización/datos, ahora corregidos pero pendientes de repetición CI; no se declara un Quality Gate verde para ese commit. La aplicación WhatsApp pasa 10/10 unitarias locales y compilación, y ahora cuenta con caso Playwright; su ejecución integral aún está pendiente. El catálogo sigue en 47 aprobados base, 2 fallidos manuales y `TC-F-026` pendiente del rerun, con dos defectos de accesibilidad abiertos; falta registrar el nuevo caso en TestLink y cotejar requisitos canónicos. Leakage sigue bloqueado hasta una liberación productiva.
+- **Cobertura de ramas:** JaCoCo reporta 31,42% en Java y Karma 46,15% en Angular. Priorizar ramas no ejercitadas en validación, autorización, concurrencia y errores de integración, y repetir cobertura por módulo después de agregar casos.
+- **Análisis estático:** los nueve hallazgos SpotBugs son existentes (ocho `EI_EXPOSE_REP2`, uno `CT_CONSTRUCTOR_THROW`); triarlos por ruta de ejecución y corregirlos o documentar falsos positivos con justificación. El compilador TypeScript reportó cero nuevos diagnósticos.
+- **Dependencias:** el análisis `npm audit --omit=dev` previo señaló ocho paquetes Angular de producción (cuatro altos, cuatro moderados y cero críticos); requiere revisión de exposición/ruta y actualización mayor controlada antes de una liberación. Evidencia: `evidencia-seguridad-2026-11-30/frontend-npm-audit-prod.json`.
+- **Interfaz/compilación:** la compilación Angular local terminó con código 0, pero avisó que el SCSS de listado-productos supera el presupuesto por 1,42 kB y que dos selectores `.form-floating>~label` no se pudieron procesar. Corregir o justificar para quitar advertencias antes del próximo corte.
+- **Estabilidad:** ejecutar de nuevo las tres repeticiones controladas en el mismo SHA `619921f`, runner, navegador y semilla QA; hasta entonces la tasa del candidato es N/A.
+
+## Estado de los objetivos
+
+| Objetivo | Estado de evidencia | Dictamen |
+| --- | --- | --- |
+| OE1 · trazabilidad a historias, criterios y requisitos | Los 50 casos enlazan HU/CA/RF/RNF en la matriz; libro fuente de 49 casos e hash verificados | Parcial: falta inventario canónico versionado de todos los requisitos para demostrar cobertura total, y formalizar el nuevo CA de WhatsApp. |
+| OE2 · diseño y documentación de casos | Matriz con 50 IDs únicos y campos de requisito, precondiciones, datos, pasos, esperado, obtenido y evidencia | Parcial: `TC-F-026` requiere alta en libro canónico y TestLink externo. |
+| OE3 · unitarias, integración y métricas de cobertura | 31 backend, 12 métodos SQL incluidos, 10 frontend aprobados; JaCoCo/Karma medidos | Evidencia completa del resultado actual; elevar ramas Java (31,42%) y frontend (46,15%) es mejora prioritaria. |
+| OE4 · funcionales y aceptación | CI: 48/48 aprobados; resultados manuales: ACC003 y ACC011 fallidos | No cumple aún 100% de aceptación mientras los dos manuales no se aprueben después del arreglo. |
+| OE5 · no funcionales | Seguridad, axe, compatibilidad y K6 aprobaron; dos validaciones manuales de lector siguen fallidas | Alcance automatizado aprobado; accesibilidad real asistida permanece abierta. |
+| OE6 · automatización y CI/CD | GitHub Actions build 11 ejecutó suites, publicó artefactos y aprobó Quality Gate | Cumplido para GitHub Actions; publicación TestLink fue omitida y Jenkins es evidencia histórica, no del candidato. |
+| OE7 · métricas y análisis | Cobertura, tasa, defectos/severidad, análisis estático, carga, estabilidad y leakage documentados con límites | Parcial: estabilidad del candidato y leakage productivo no medibles aún; no se inventa un total ponderado de rúbrica. |
+
+## Acciones necesarias para cierre integral
+
+1. Actualizar/desplegar el stack QA local al commit `619921f` y ejecutar manualmente `TC-NF-ACC-003` y `TC-NF-ACC-011` con Narrador; guardar versiones, palabras anunciadas, foco y acta/captura/audio. No cerrar defectos solo por DOM/axe/Playwright.
+2. Añadir `TC-F-026` y el criterio de aceptación WhatsApp al libro fuente versionado; registrar el caso en TestLink y sustituir el estado pendiente por su ID real. Luego ejecutar publicación real si los secretos/configuración están disponibles.
+3. Versionar el inventario completo de requisitos y cotejar cada HU/CA/RF/RNF con la matriz para demostrar cobertura de OE1.
+4. Repetir tres corridas controladas de estabilidad en el commit/fingerprint final y entorno fijo antes de publicar una tasa de pruebas inestables del candidato.
+5. Triar las nueve alertas SpotBugs existentes y ampliar cobertura de ramas basada en caminos sin cubrir de JaCoCo/Karma.
+6. Tras una liberación productiva real, registrar versión, commit, fecha, ventana de observación y fuente de incidentes; solo entonces calcular defect leakage con numerador y denominador observables.
+
+**Conclusión:** el candidato `619921f` supera todas las suites automatizadas configuradas y el Quality Gate de GitHub Actions, incluido el flujo WhatsApp y el foco del detalle de pedidos. La calidad alcanzada está demostrada para el alcance automatizado en QA. El cierre total de la rúbrica sigue condicionado a los dos retests Narrador, la formalización de `TC-F-026`, el inventario canónico de requisitos y, para leakage/estabilidad actual, la evidencia de liberación o repetición controlada que hoy no existe.

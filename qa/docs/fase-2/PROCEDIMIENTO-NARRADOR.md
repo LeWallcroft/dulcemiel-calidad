@@ -1,6 +1,6 @@
 # Verificación manual de lector de pantalla
 
-**Entorno de esta sesión:** `http://127.0.0.1:4202/`, proxy local del stack QA aislado `dmqa-phase2` sobre el código de fase 2. La dirección solo funciona mientras el stack y el proxy estén encendidos en este equipo. No usar Azure como sustituto, ya que puede tener otra versión. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
+**Entorno:** `http://127.0.0.1:4202/` apunta al proxy del stack QA local `dmqa-phase2`. Antes de repetir, verificar o actualizar ese stack al candidato `619921f397c0441147ae4780d0cf7af9c35ebc92`; no asumir que el contenedor actualmente desplegado corresponde a ese commit. Azure no es sustituto, ya que puede servir otra versión y no es productivo. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
 
 ## Preparación
 
@@ -15,7 +15,7 @@
 3. Corregir con la cuenta QA y enviar. Verificar que el resultado de autenticación sea perceptible sin usar el mouse.
 4. **Aprobar** solo si los campos y botón se identifican, los errores y el resultado se comunican y no hay bloqueo de foco. Si una parte falla, registrar el paso y lo escuchado.
 
-**Resultado manual recibido:** **Fallido.** El botón, las etiquetas y las letras escritas fueron reconocidos; los estados/mensajes de validación para error y acceso no fueron anunciados por Narrador. Esto reabre `DEF-ACC-004` para el anuncio de errores/resultado hablado, aunque la asociación programática y axe aprobaron en CI. Fecha y versión de Narrador/navegador no informadas; grabación/captura no adjunta.
+**Resultado manual recibido (línea base, 2026-11-30):** **Fallido.** El botón, las etiquetas y las letras escritas fueron reconocidos; los estados/mensajes de validación para error y acceso no fueron anunciados por Narrador. La asociación programática es un hallazgo histórico distinto, cerrado como `DEF-ACC-004`; la salida hablada sigue abierta en `DEF-ACC-012`. La implementación añadió regiones `role=alert/status`, pero requiere retest real. Versiones de Narrador/navegador y grabación no se proporcionaron.
 
 ## `TC-NF-ACC-011` · seguimiento de pedidos
 
@@ -23,10 +23,10 @@
 2. Abrir el detalle con Enter. Recorrer todos sus datos y acciones en orden; comprobar que Narrador pronuncia la información del pedido y que se puede continuar o volver.
 3. **Aprobar** solo si la jerarquía, estados, datos y controles son comprensibles y el enlace no bloquea el recorrido. El bloqueo histórico debe revisarse expresamente.
 
-**Resultado manual recibido:** **Fallido.** Con teclado y Narrador solo se pudo recorrer la barra superior con pedidos, usuario, carrito y logo; el contenido de seguimiento/detalle no quedó accesible por el recorrido reportado. Fecha y versión de Narrador/navegador no informadas; grabación/captura no adjunta. Abrir defecto de accesibilidad del recorrido de pedidos y reproducir para localizar si el bloqueo está en foco, navegación o contenido.
+**Resultado manual recibido (línea base, 2026-11-30):** **Fallido.** Con teclado y Narrador solo se pudo recorrer la barra superior con pedidos, usuario, carrito y logo; el contenido de seguimiento/detalle no quedó accesible por el recorrido reportado. Sigue abierto `DEF-ACC-010`. El candidato `619921f` espera a que el encabezado de detalle exista tras la respuesta API y lo enfoca; la automatización CI debe aprobar antes del retest hablado. Versiones de Narrador/navegador y grabación no se proporcionaron.
 
 ## Acta mínima por cada ID
 
-`ID | fecha/hora America/Bogota | commit b1908ca (código) | URL QA | Windows/Narrador versión | navegador versión | datos QA usados sin credenciales | pasos observados | resultado esperado | resultado obtenido (palabras escuchadas y foco) | aprobado/fallido | captura/audio y ruta | defecto nuevo o existente`.
+`ID | fecha/hora America/Bogota | commit desplegado confirmado | URL QA | Windows/Narrador versión | navegador versión | datos QA usados sin credenciales | pasos observados | resultado esperado | resultado obtenido (palabras escuchadas y foco) | aprobado/fallido | captura/audio y ruta | defecto nuevo o existente`.
 
 La captura sirve para documentar pantalla/foco, pero no sustituye evidencia de lo hablado. Puede adjuntarse grabación o un acta firmada por la persona que escuchó el lector. Sin esa observación, el estado permanece **pendiente**, aunque axe-core y el DOM aprueben.

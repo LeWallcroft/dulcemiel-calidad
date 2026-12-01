@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Dulce Miel criterio 5 API" tests="32" time="2.257">
+  <testsuite name="TC-F-005 / CA05 catálogo y producto sintético" id="49723fc9-9f49-462d-a559-833bad4eee9c" timestamp="2026-12-01T05:04:15.166Z" tests="2" failures="0" errors="0" time="0.604">
+    <testcase name="CA05 HTTP 200" time="0.604" classname="TcF005Ca05CatalogoYProductoSintetico"/>
+    <testcase name="CA05 nombre, precio, disponibilidad" time="0.604" classname="TcF005Ca05CatalogoYProductoSintetico"/>
+  </testsuite>
+  <testsuite name="TC-F-008 / CA08 detalle inexistente" id="b34492f1-1fa6-4942-8c70-78034850fa36" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.045">
+    <testcase name="CA08 HTTP 404 y mensaje" time="0.045" classname="TcF008Ca08DetalleInexistente"/>
+  </testsuite>
+  <testsuite name="TC-F-001 / CA01 registro válido" id="5cc83e37-c949-42fd-948e-1d9e926b51de" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.286">
+    <testcase name="CA01 crea cuenta y confirma" time="0.286" classname="TcF001Ca01RegistroValido"/>
+  </testsuite>
+  <testsuite name="TC-F-002 / CA02 correo duplicado" id="e1dd9827-c4df-4789-b763-2be8dcb4db4a" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.020">
+    <testcase name="CA02 rechaza duplicado" time="0.020" classname="TcF002Ca02CorreoDuplicado"/>
+  </testsuite>
+  <testsuite name="TC-F-003 / CA03 inicio de sesión" id="4dad8f38-ccef-4cd3-a144-a1773069ff19" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.398">
+    <testcase name="CA03 autentica cliente" time="0.398" classname="TcF003Ca03InicioDeSesion"/>
+  </testsuite>
+  <testsuite name="RNF02 perfil sin token" id="daa65e09-0dee-4c01-a0aa-d25e50d1cd7a" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="RNF02 rechaza anónimo sin exponer datos" time="0.019" classname="Rnf02PerfilSinToken"/>
+  </testsuite>
+  <testsuite name="TC-NF-SEG-001 / CNF-SEG-01 cliente no puede crear producto" id="6c66d7d5-5e08-4963-ba05-cd1f05ad6009" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.130">
+    <testcase name="CNF-SEG-01 deniega operación" time="0.130" classname="TcNfSeg001CnfSeg01ClienteNoPuedeCrearProducto"/>
+  </testsuite>
+  <testsuite name="TC-NF-SEG-001 / CNF-SEG-01 producto rechazado no se publica" id="4c0c5881-0695-44bf-aa9f-da6cdfaf0bdb" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="CNF-SEG-01 sin cambio en catálogo" time="0.019" classname="TcNfSeg001CnfSeg01ProductoRechazadoNoSePublica"/>
+  </testsuite>
+  <testsuite name="RNF02 cliente no ve pedidos administrativos" id="014fe46e-64d9-4c21-8412-bf4e8eff35da" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.025">
+    <testcase name="RNF02 bloquea lectura administrativa" time="0.025" classname="Rnf02ClienteNoVePedidosAdministrativos"/>
+  </testsuite>
+  <testsuite name="TC-F-009 / CA09 agregar cuatro unidades" id="915b4df3-3cb6-49a9-a1b4-63b31d55e5bf" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.031">
+    <testcase name="CA09 acepta cantidad dentro de stock" time="0.031" classname="TcF009Ca09AgregarCuatroUnidades"/>
+  </testsuite>
+  <testsuite name="TC-F-012 / CA11 rechazar acumulado seis con stock cinco" id="cece7a13-c2f0-40f3-b016-b7fb95d8d9b8" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="CA11 debe rechazar acumulado mayor que stock" time="0.015" classname="TcF012Ca11RechazarAcumuladoSeisConStockCinco"/>
+  </testsuite>
+  <testsuite name="TC-F-012 / CA11 conservar cuatro unidades tras rechazo" id="7f3c4ca7-f2aa-4c60-942a-77c1608a7ab4" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.038">
+    <testcase name="CA11 cantidad sin cambios" time="0.038" classname="TcF012Ca11ConservarCuatroUnidadesTrasRechazo"/>
+  </testsuite>
+  <testsuite name="TC-F-010 / CA10 y RNF05 cantidad cero" id="3b79cedc-bf7d-4ec9-98f7-f486f90b4c8d" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="CA10/RNF05 rechaza cantidad cero" time="0.008" classname="TcF010Ca10YRnf05CantidadCero"/>
+  </testsuite>
+  <testsuite name="TC-F-014 / CA13 datos de entrega inválidos" id="85f3caa4-b1a7-4d62-8422-78ef8a2d721a" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.032">
+    <testcase name="CA13 rechaza teléfono inválido" time="0.032" classname="TcF014Ca13DatosDeEntregaInvalidos"/>
+  </testsuite>
+  <testsuite name="TC-F-014 / CA13 preparar carrito vacío" id="4497b5fb-3f44-4e7f-befa-af1c77a35e17" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.030">
+    <testcase name="CA13 carrito vaciado para caso límite" time="0.030" classname="TcF014Ca13PrepararCarritoVacio"/>
+  </testsuite>
+  <testsuite name="TC-F-014 / CA13 impedir pedido con carrito vacío" id="c2f54e43-7d89-4e35-9f23-dc2c494f75a5" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.034">
+    <testcase name="CA13 no crea pedido vacío" time="0.034" classname="TcF014Ca13ImpedirPedidoConCarritoVacio"/>
+  </testsuite>
+  <testsuite name="TC-F-015 / CA14 pedido no registrado tras rechazo" id="48f72348-52e7-4215-8e9c-28ab31a7b69b" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.023">
+    <testcase name="CA13/RNF05 no crea pedido" time="0.023" classname="TcF015Ca14PedidoNoRegistradoTrasRechazo"/>
+  </testsuite>
+  <testsuite name="TC-F-013 / CA12 preparar carrito válido" id="69075404-8b7c-40a2-9878-f4fe32718cb4" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.022">
+    <testcase name="CA12 producto disponible preparado" time="0.022" classname="TcF013Ca12PrepararCarritoValido"/>
+  </testsuite>
+  <testsuite name="TC-F-013 / CA12 crear pedido válido" id="1c606329-2f27-4c50-bdff-ca0f0c96d8a0" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.084">
+    <testcase name="CA12 número y total del pedido" time="0.084" classname="TcF013Ca12CrearPedidoValido"/>
+  </testsuite>
+  <testsuite name="TC-F-013 / CA12 carrito vacío después del pedido" id="ae9ce240-c62e-4a4a-b0be-74ac2744bafe" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="CA12 carrito vaciado" time="0.011" classname="TcF013Ca12CarritoVacioDespuesDelPedido"/>
+  </testsuite>
+  <testsuite name="TC-F-013 / CA12 stock descontado" id="1c659792-d811-4ed1-8b0d-0513bff3bb9e" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="CA12/RNF05 descuenta una unidad" time="0.015" classname="TcF013Ca12StockDescontado"/>
+  </testsuite>
+  <testsuite name="TC-F-015 / CA14 lista propia de pedidos" id="4f46d40f-7bef-4868-90f0-c82fe10fb804" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.026">
+    <testcase name="CA14 contiene solo pedido del cliente nuevo" time="0.026" classname="TcF015Ca14ListaPropiaDePedidos"/>
+  </testsuite>
+  <testsuite name="TC-F-016 / CA15 detalle del pedido propio" id="50472f1f-8211-4255-8a8c-03c70ab9a86f" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.041">
+    <testcase name="CA15 detalle y subtotal" time="0.041" classname="TcF016Ca15DetalleDelPedidoPropio"/>
+  </testsuite>
+  <testsuite name="TC-F-017 / CA16 iniciar administrador QA" id="1d7cb1ef-9034-4469-a15a-b26746c7f211" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.155">
+    <testcase name="CA18 administrador sintético disponible" time="0.155" classname="TcF017Ca16IniciarAdministradorQa"/>
+  </testsuite>
+  <testsuite name="TC-F-017 / CA16 crear producto administrativo" id="d70d66ed-7dc6-4744-ab93-6ffd2e87ac55" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.026">
+    <testcase name="CA16 producto creado" time="0.026" classname="TcF017Ca16CrearProductoAdministrativo"/>
+  </testsuite>
+  <testsuite name="TC-F-017 / CA16 actualizar producto administrativo" id="fbff08c8-dc95-4af8-8f61-289a68f96cc9" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.030">
+    <testcase name="CA16 actualización aceptada" time="0.030" classname="TcF017Ca16ActualizarProductoAdministrativo"/>
+  </testsuite>
+  <testsuite name="TC-F-017 / CA16 leer producto actualizado" id="6d640a58-e3ef-4150-bcad-cc53513e29ba" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="CA16 conserva stock y descripción" time="0.019" classname="TcF017Ca16LeerProductoActualizado"/>
+  </testsuite>
+  <testsuite name="TC-F-019 / CA18 cambiar estado permitido" id="0a479e8d-bf8e-4794-985f-7d6f71907034" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="CA18 estado permitido aceptado" time="0.016" classname="TcF019Ca18CambiarEstadoPermitido"/>
+  </testsuite>
+  <testsuite name="TC-F-019 / CA18 leer estado posterior" id="cd76facc-489c-48b1-9172-364a88d5956c" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.018">
+    <testcase name="CA18 estado consultable" time="0.018" classname="TcF019Ca18LeerEstadoPosterior"/>
+  </testsuite>
+  <testsuite name="TC-F-020 / CA19 estado no permitido" id="0fe3e563-d1c3-480a-8d0d-d91e5eb0978e" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="CA19 rechaza estado inválido" time="0.012" classname="TcF020Ca19EstadoNoPermitido"/>
+  </testsuite>
+  <testsuite name="TC-F-020 / CA19 estado previo intacto" id="1fd56d43-fa16-480b-b28d-c8d5c127627e" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="CA19 sin modificación" time="0.012" classname="TcF020Ca19EstadoPrevioIntacto"/>
+  </testsuite>
+  <testsuite name="TC-F-020 / CA19 pedido inexistente" id="b5b463b9-f3d1-4808-903f-27834509867c" timestamp="2026-12-01T05:04:15.166Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="CA19 pedido inexistente rechazado" time="0.013" classname="TcF020Ca19PedidoInexistente"/>
+  </testsuite>
+</testsuites>

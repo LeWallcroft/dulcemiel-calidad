@@ -1,0 +1,53 @@
+<testsuite name="carrito_pedidos.Compra y permisos del cliente" tests="4" errors="0" failures="0" skipped="0" time="11.253152" timestamp="2026-12-01T05:04:42.955030" hostname="e1bedaa563cd"><testcase classname="carrito_pedidos.Compra y permisos del cliente" name="TC-F-009 / CA09 - agregar producto desde el catálogo" status="passed" time="2.84173"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-009 @CA09 @HU05 @writes
+  Scenario: TC-F-009 / CA09 - agregar producto desde el catálogo
+    Given que un cliente sintético inicia sesión ... passed in 2.239s
+    When agrega Miel QA desde el catálogo ... passed in 0.309s
+    Then el carrito muestra una unidad y total correcto ... passed in 0.293s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="carrito_pedidos.Compra y permisos del cliente" name="TC-F-014 / CA13 - impedir pedido con carrito vacío" status="passed" time="2.420461"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-014 @CA13 @HU06 @writes
+  Scenario: TC-F-014 / CA13 - impedir pedido con carrito vacío
+    Given que un cliente sintético inicia sesión ... passed in 2.111s
+    When abre el checkout sin productos ... passed in 0.288s
+    Then no puede confirmar un pedido ... passed in 0.021s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="carrito_pedidos.Compra y permisos del cliente" name="TC-F-018 / CA17 - cliente no accede al panel administrativo" status="passed" time="2.953445"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-018 @CA17 @HU08 @writes
+  Scenario: TC-F-018 / CA17 - cliente no accede al panel administrativo
+    Given que un cliente sintético inicia sesión ... passed in 2.616s
+    When solicita directamente la administración ... passed in 0.308s
+    Then es redirigido fuera del panel ... passed in 0.030s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="carrito_pedidos.Compra y permisos del cliente" name="TC-NF-INT-002 / CNF-INT-02 - conservar catálogo al recargar sesión activa" status="passed" time="3.037516"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-NF-INT-002 @CNF-INT-02 @RNF06 @writes
+  Scenario: TC-NF-INT-002 / CNF-INT-02 - conservar catálogo al recargar sesión activa
+    Given que un cliente sintético inicia sesión ... passed in 2.549s
+    When recarga el catálogo con la sesión activa ... passed in 0.415s
+    Then el catálogo continúa mostrando Miel QA ... passed in 0.074s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>
