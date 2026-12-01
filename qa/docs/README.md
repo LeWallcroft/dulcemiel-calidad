@@ -36,3 +36,10 @@ Este índice organiza los documentos del expediente sin duplicar resultados. Los
 ## Regla para interpretar resultados
 
 Cada porcentaje debe mostrar numerador, denominador, unidad y corrida fuente. Toda cifra debe explicar qué representa, qué permite concluir y qué no demuestra. Un `N/A` explica la falta de base de medición; nunca equivale a cero. Un caso no aprobado no se convierte en defecto confirmado hasta que se clasifique y se deduplique con evidencia.
+
+## Fase 4 — reconciliación y análisis de seguridad
+
+- `fase-4/REPORTE-FASE-4-2026-12-01.md`: dictamen, métricas reconciliadas, trazabilidad, hallazgos DAST, bloqueo de SonarQube y mejoras priorizadas.
+- `fase-4/inventario-valores-metricas-2026-12-01.json`: inventario auditable de ceros, nulos, campos vacíos y valores `NA` dentro de las fuentes delimitadas.
+- `fase-4/evidencia-zap-2026-12-01/`: reporte HTML original y resumen JSON de OWASP ZAP 2.17.0 pasivo sobre QA; `fase-4/zap-baseline-2026-12-01.yaml` conserva el plan de ejecución.
+- La Fase 4 permanece parcial mientras falten SonarQube autenticado, reconciliación/publicación de TestLink, repetición manual atribuible al SHA final y triage/corrección de alertas.

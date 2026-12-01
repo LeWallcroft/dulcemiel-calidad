@@ -83,3 +83,18 @@ La Fase 3 está cerrada con ambos retests reportados aprobados. La Fase 4 contin
 - [Plan de fases restantes](PLAN-FASES-RESTANTES-CIERRE-RUBRICA.md)
 - [Workflow GitHub Actions](../../.github/workflows/quality.yml)
 - `qa/metrics/defect-register.json`, `automation-classification.json`, `stability-baseline.json`, `release-observation.json`
+
+## Actualización de Fase 4 — corte 2026-12-01
+
+El análisis dinámico pasivo OWASP ZAP 2.17.0 se ejecutó sobre QA local y generó 10 alertas; todas las señales requieren triage y el reporte no se interpreta como defecto confirmado ni como pentest. SonarQube 26.11.0.134175 está disponible localmente, pero no autenticado, por lo que la medición queda bloqueada. La corrida de CI build 12 sigue siendo 48/48 aprobados para los IDs automatizados; cobertura del catálogo 48/50. La cobertura de ramas registrada es 31,42% backend y 46,15% frontend; el cambio frente a la baseline build 16 es +2,69 pp y −9,85 pp, respectivamente.
+
+El inventario acotado encuentra 93 ceros, 32 nulos, 48 cadenas vacías y ningún `NA` literal. No se interpreta ningún campo ausente como cero. La reconciliación descubrió que el acta de despliegue sitúa el retest manual reportado como aprobado antes del despliegue `a5db5e2`; falta acreditar una repetición posterior sobre ese SHA. TestLink mantiene el build manual pre-fix y 48 external IDs sin valor; `DM-50` continúa Draft. Defect leakage permanece bloqueado por falta de release productivo. El dictamen vigente de fase 4 y las evidencias están en [`REPORTE-FASE-4-2026-12-01.md`](fase-4/REPORTE-FASE-4-2026-12-01.md).
+
+
+## Addendum de Fase 4 — actualización de cierre (2026-12-01)
+
+La persona evaluadora confirmó que repitió `TC-NF-ACC-003` y `TC-NF-ACC-011` y que ambos se mantuvieron aprobados. Entorno reportado: QA del candidato `a5db5e2`, Brave 1.100.59 y Narrador de Windows; la versión de Narrador/Windows, número exacto de repeticiones y transcripción/captura/audio no fueron reportados. El registro actualizado está en [`evidencia-manual-retest-2026-12-01.json`](fase-4/evidencia-manual-retest-2026-12-01.json).
+
+La suite backend completa pasó localmente (44 pruebas); nuevas pruebas focalizadas de ramas pasaron 13/13. La medición local JaCoCo 0.8.13 obtuvo 57,64% líneas y 40,16% ramas (147/366), +8,74 pp respecto a build 12 en ramas. No se presenta como resultado GitHub Actions: falta ejecutar CI en el candidato que contiene estas pruebas. El simulacro TestLink validó 50 casos, 50 IDs internos, 50 aprobados y 0 pendientes; no se enviaron resultados al servidor porque no hay credenciales configuradas. Los 48 external IDs vacíos son una brecha de metadatos, no bloquean el simulacro. `DM-50` sigue requiriendo revisión/publicación en sesión TestLink.
+
+ZAP pasivo generó artefactos reproducibles y sus alertas se analizaron como señales no confirmadas; la revisión de configuración/impacto sigue como mejora técnica recomendada. SonarQube queda deliberadamente para el último paso, a la espera de que la persona evaluadora abra la autenticación del navegador. Defect leakage continúa **bloqueado/sin porcentaje** hasta una liberación productiva y periodo de observación; no se reporta como 0%. Por tanto, la fase 4 mantiene estado parcial hasta completar publicación/revisión TestLink y respaldar en CI la mejora de ramas; SonarQube se ejecutará como último punto tras abrirse la autenticación. La rúbrica global sigue parcial.

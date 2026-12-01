@@ -30,7 +30,7 @@
 
 **Puerta de salida:** ambos casos manuales aprobados según la persona evaluadora en el candidato QA que pasa CI; resultados y defectos reconciliados. Se conservan como limitación los metadatos de versión y la evidencia sensorial que no se adjuntaron; no se rellenan con valores supuestos ni se usan para revertir el resultado informado.
 
-**Estado:** cerrada el 2026-12-01: ambos retests manuales fueron reportados aprobados sobre el QA actualizado a `a5db5e2`; matriz y registro de defectos están actualizados. Limitación: no se recibieron versiones exactas ni captura/audio/transcripción de Narrador. El acta está en [`FASE-3-REGISTRO-ACC-003-ACC-011-2026-12-01.md`](fase-2/FASE-3-REGISTRO-ACC-003-ACC-011-2026-12-01.md).
+**Estado:** cerrada. La persona evaluadora confirmó que repitió ambos casos y que la aprobación se mantuvo estable en QA del candidato `a5db5e2`; navegador Brave 1.100.59. La versión de Narrador/Windows, cantidad exacta de repeticiones y evidencia sensorial no están disponibles y quedan documentadas como limitaciones, no como resultados inventados. El acta está en [`FASE-3-REGISTRO-ACC-003-ACC-011-2026-12-01.md`](fase-2/FASE-3-REGISTRO-ACC-003-ACC-011-2026-12-01.md).
 
 **Dependencia:** resuelta para la aceptación de esos dos casos según retest reportado. El cumplimiento global de la rúbrica continúa condicionado a las brechas de fases posteriores.
 
@@ -42,7 +42,7 @@
 
 1. Cambio CHG-WA-001 formalizado mediante adenda funcional versionada, que preserva la numeración CA01–CA34.
 2. Libro actualizado y versionado en copia v1.1 para incluir `TC-F-026` y v1.2 para reconciliar también las aprobaciones manuales de ACC-003/ACC-011; ambas tienen 50 casos, el original de 49 se conserva intacto.
-3. Resolver la correspondencia inequívoca de `TC-NF-ACC-003` y `TC-NF-ACC-011` con TestLink antes de publicarles estados. Mantener el build QA 8 como registro de la observación pre-fix; no asignar resultados a IDs dudosos.
+3. Correspondencia de `TC-NF-ACC-003` y `TC-NF-ACC-011` confirmada por ID interno de TestLink (117 y 152). Sus campos `testcaseexternalid` siguen vacíos como brecha de metadatos. Mantener el build QA 8 como registro pre-fix y usar un build distinto para resultados actuales.
 4. Revisar inventario de requisitos v1.0 y relación requisito↔casos con las fuentes aprobadas. Calcular cobertura solo usando denominador canónico versionado y requisito realmente verificado; el vínculo diseñado no significa aceptación aprobada.
 5. Reconciliar para un mismo run los resultados por ID, suites, defectos únicos, severidad, intentos/retries y artefactos. Separar fallas de pruebas de defectos confirmados y no duplicar integración dentro del total de unitarias.
 6. Completar un inventario de valores `0`, `null`, `NA`, bloqueado y vacío: para cada campo guardar valor, definición, fuente, cálculo/denominador, motivo, responsable/etapa y criterio para desbloquear. Cero requiere evidencia de cero real; ausencia de dato no es cero.
@@ -52,12 +52,11 @@
 10. Ejecutar **SonarQube** sobre el mismo commit candidato, incluyendo backend y frontend si la configuración lo permite. Registrar servicio/servidor, versión del scanner, perfiles/reglas, commit, Quality Gate, bugs, vulnerabilidades, code smells, duplicación y cobertura importada. La cobertura JaCoCo/Karma debe corresponder al mismo SHA; SonarQube no sustituye esos reportes ni el triage de severidad. No reutilizar la acción de demostración sin validar destino y credenciales reales.
 11. Ejecutar **OWASP ZAP Baseline** (o el escáner web de seguridad definido en clase) contra el entorno QA, acotado al host del proyecto y con análisis pasivo como primera pasada. Registrar versión/configuración, rutas alcanzadas, alertas con riesgo, evidencias y triage de falsos positivos. No escanear producción ni realizar pruebas activas destructivas; una pasada pasiva no equivale a pentest.
 12. Mantener separadas las pruebas de autorización API RNF02 ya incluidas en CI (6 casos en el reporte del build 12): son pruebas de seguridad funcionales y no sustituyen DAST. Revisar también `npm audit`, triando advisory, dependencia directa/transitiva y exposición; una alerta de dependencia no se convierte automáticamente en defecto confirmado.
-13. Aplicar el plan de cobertura de ramas en `fase-2/TRIAGE-SPOTBUGS-Y-PLAN-COBERTURA-2026-12-01.md`: escoger ramas críticas, agregar pruebas justificadas y comparar baseline/candidato con herramienta y alcance equivalentes. La rúbrica pide análisis; no fijar 100% ni presentar la mejora interna de +5 pp como umbral oficial.
-14. Reejecutar CI después de los cambios y conservar JaCoCo/Karma, SonarQube, SpotBugs/TypeScript, resultados de seguridad API/ZAP, Newman, Behave, Playwright, axe, compatibilidad y K6 asociados al mismo build/commit.
+13. Reejecutar CI después de los cambios y conservar JaCoCo/Karma, SonarQube, SpotBugs/TypeScript, resultados de seguridad API/ZAP, Newman, Behave, Playwright, axe, compatibilidad y K6 asociados al mismo build/commit.
 
 **Puerta de salida:** trazabilidad consistente y auditable; estados y métricas reconciliados con sus fuentes; SonarQube y seguridad dinámica ejecutados o marcados bloqueados con motivo y evidencia requerida; ningún `0/NA/null/vacío` sin explicación; limitaciones (leakage, estabilidad o cobertura) declaradas en vez de maquilladas.
 
-**Estado de cierre:** parcial; `TC-F-026` y los resultados manuales están en Excel v1.2 y la adenda funcional; estabilidad comparable archivada; retests ACC-003/ACC-011 aprobados y defectos cerrados. `DM-50` sigue Draft en TestLink; falta revisión/publicación en esa herramienta y el inventario exhaustivo de ceros/nulos/NA/vacíos. SonarQube, seguridad dinámica y defect leakage quedan para las fases posteriores. La suite RNF02 ya existe, pero no sustituye estos análisis.
+**Estado de cierre:** trabajo técnico ejecutado y documentado; la fase se mantiene parcial hasta publicar/verificar TestLink, ejecutar en CI el candidato con pruebas de ramas nuevas y realizar SonarQube al final, después de que la persona evaluadora abra autenticación. Se generó el inventario 0/null/NA/vacío; ZAP pasivo fue ejecutado y triado inicialmente; el retest manual de accesibilidad fue repetido y reportado aprobado en QA del SHA `a5db5e2`; la simulación TestLink confirma 50/50 casos registrados y aprobados; y la cobertura backend aumentó en la corrida local de 31,42% a 40,16% de ramas con la suite completa aprobada. La publicación real TestLink espera sesión autorizada y el estado Draft de DM-50 requiere revisión. ZAP conserva alertas por revisar. SonarQube queda como último punto de ejecución; la publicación real TestLink y la corrida CI de cobertura también están pendientes de sus respectivas sesiones/ejecuciones. Defect leakage permanece bloqueado, sin porcentaje, por ausencia de release productivo. Ver [`REPORTE-FASE-4-2026-12-01.md`](fase-4/REPORTE-FASE-4-2026-12-01.md).
 
 ### Fase 5 — Informe final, auditoría de rúbrica y entrega
 
@@ -79,14 +78,14 @@
 
 ## Orden de ejecución recomendado
 
-1. Reconciliar y publicar `DM-50` en TestLink, sin mezclar resultados manuales con IDs no confirmados.
-2. Completar en Fase 4 el catálogo de ceros/NA/null/vacíos y reconciliar denominadores y fuentes.
-3. Ejecutar SonarQube y análisis dinámico; conservar hallazgos y triage.
-4. Aplicar mejoras priorizadas de ramas y repetir pipeline/coberturas.
+1. Con una sesión TestLink autorizada, publicar el build independiente usando los IDs internos ya validados, revisar DM-50 y guardar el reporte; los external IDs vacíos son metadatos pendientes, no bloquean el simulacro.
+2. Ejecutar SonarQube al final, una vez abierta la autenticación, sobre el SHA candidato e importar cobertura coincidente.
+3. Continuar triage de ZAP y revisar la configuración de Angular/CSP/CORS/cabeceras según el entorno al que corresponden las alertas.
+4. Ejecutar en CI la nueva suite backend para respaldar allí el resultado local de cobertura de ramas.
 5. Medir defect leakage cuando exista una liberación real y ventana observable; no asignar 0% antes.
 6. Auditar trazabilidad OE1–OE7 y redactar/entregar el informe final.
 
-Las tareas técnicas de cobertura pueden avanzar en paralelo con la reconciliación documental después de congelar el candidato de Fase 3; la repetición manual quedó vinculada al despliegue QA del candidato `a5db5e2`.
+La repetición de ACC-003/ACC-011 se reporta aprobada y estable sobre QA del candidato `a5db5e2`; evidencia y metadatos faltantes se describen en el reporte de Fase 4.
 
 ## Fuentes de estado
 
