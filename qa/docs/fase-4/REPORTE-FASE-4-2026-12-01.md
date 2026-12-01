@@ -1,92 +1,111 @@
-# Fase 4 — Reconciliación de trazabilidad y análisis de calidad
+# Fase 4 — Resultados, trazabilidad y análisis de calidad
 
 **Proyecto:** Dulce Miel  
 **Corte:** 2026-12-01  
-**Rama documental:** `qa/phase2-coverage`  
-**Candidato funcional:** `a5db5e2d5caf39865b4256dc74587bbe869060ab`  
-**Alcance:** reconciliar las mediciones existentes; inventariar ceros y datos ausentes; ejecutar DAST pasivo en QA; revisar SonarQube, TestLink y trazabilidad. No cambia código del producto.
+**Rama:** `qa/phase2-coverage`
+**Candidato funcional y SHA del CI:** `GitHub-Actions-13-1` · `a683a13a6f0a225d099a6ccef86181f768909610`
+**Entorno:** QA aislado. Azure no se considera producción.
 
-## Dictamen del corte
+## Dictamen
 
-La Fase 4 queda **parcial con el trabajo técnico ejecutado y documentado**. SonarQube se conserva expresamente para el último paso, cuando la persona evaluadora abra la autenticación en el navegador. También falta una ejecución CI del candidato que contiene las nuevas pruebas de ramas y la publicación/verificación real en TestLink; ambas requieren esos accesos/ejecuciones para dejar evidencia final. La persona evaluadora confirmó que repitió `TC-NF-ACC-003` y `TC-NF-ACC-011` y que el resultado aprobado se mantuvo estable; el retest se atribuye al QA del candidato `a5db5e2`. El navegador fue Brave 1.100.59. No se conoce la versión de Narrador/Windows ni se adjuntaron transcripción o captura/audio, limitaciones preservadas explícitamente.
+Se ejecutaron y archivaron la corrida CI del candidato, el análisis SonarQube, la publicación de resultados en TestLink y el triage de ZAP. **La fase queda avanzada con evidencia verificable, pero no se declara cierre integral de la rúbrica:** `TC-F-026` sigue Draft y fuera del plan TestLink, y el análisis de seguridad deja acciones pendientes. No se altera ese estado para elevar artificialmente la cobertura.
 
-No se calcula `defect leakage`: no hay una liberación productiva, ventana posterior ni fuente de incidentes. Los campos nulos conservan ese estado; no se convierten en 0. El ZAP pasivo sí produjo un reporte verificable y alertas que requieren triage; no equivale a un pentest ni confirma por sí solo vulnerabilidades explotables. SonarQube no pudo analizar el proyecto porque la instancia local requiere autenticación y no se encontró una sesión/token autorizado; queda para el último paso, según lo solicitado.
+El *defect leakage* sigue **bloqueado / sin porcentaje**: no hay versión productiva liberada ni ventana/fuente de incidentes. La estabilidad del candidato actual sigue **no comparable** porque el fingerprint difiere de la línea base. Ninguno se presenta como 0%.
 
-## Reconciliación cuantitativa
+## Candidato y corrida CI
 
-| Indicador | Resultado verificable | Alcance y lectura |
+La ejecución de GitHub Actions [46759584485](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46759584485) terminó `success` en `qa/phase2-coverage` para el SHA indicado. Pasó el Quality Gate del pipeline. El artifact del run conserva logs, reportes, capturas y resultados completos; el resumen y los resultados TestLink originales también se archivan en [`evidencia-ci-46759584485`](evidencia-ci-46759584485/).
+
+| Tipo / herramienta | Resultado de la corrida | Alcance medido |
 |---|---:|---|
-| Build 12 de GitHub Actions | 48/48 aprobados; 0 fallidos; tasa de aprobación 100% | IDs automatizados presentes en `current-run.json`; no incluye los dos casos manuales. Run `46596559575`, SHA `a5db5e2`. |
-| Catálogo de casos del build 12 | 48/50 representados; cobertura de ejecución 96% | Los dos no representados son casos manuales; no confundir cobertura de ejecución con tasa de automatización. |
-| Cobertura backend | 51,65% líneas; 31,42% ramas | JaCoCo, build 12, 250/484 líneas y 115/366 ramas. |
-| Cobertura frontend | 70,95% líneas; 46,15% ramas | Karma/Istanbul, build 12, 105/148 líneas y 18/39 ramas. |
-| Cobertura backend tras pruebas de ramas | 57,64% líneas; 40,16% ramas | Verificación local posterior: JaCoCo 0.8.13, 279/484 líneas y 147/366 ramas; 44 pruebas, 0 fallos/errores/omisiones. No atribuir al run de GitHub build 12. La nueva ejecución es local y su entorno/JDK difiere del runner. |
-| Cambio de ramas backend frente a build 12 | +8,74 puntos porcentuales | Comparación orientativa: denominador de ramas 366 constante y JaCoCo 0.8.13; nueva corrida local, por lo que no sustituye una corrida CI reproducible del candidato. |
-| Pruebas añadidas para ramas | 13/13 aprobadas | `AuthControllerBranchTest` (7) y `PromocionesControllerBranchTest` (6); suite backend completa también aprobada en la verificación local. |
-| Estabilidad comparable | 0/15 inestables (0%) en 3 repeticiones; 0 retries | Fingerprint y entorno controlados según `stability-baseline.json`; solo representa esa muestra. El resumen del build 12 marca su propia métrica como no comparable y no se mezcla con esta medición posterior. |
-| Defectos en corrida CI | 0 confirmados vinculados a fallos de los 48 IDs; 2 abiertos en el snapshot de esa corrida | El campo `triaged_confirmed_open_total=2` es histórico respecto al retest manual. El registro actual lista 14 cerrados (5 Alta, 9 Media) y ninguno abierto. No se edita el snapshot histórico. |
-| Defect leakage | **Bloqueado / sin porcentaje** | Azure es QA/no productivo; sin versión liberada, ventana ni fuente de incidentes. |
-| Ceros / nulos / vacíos | 93 ceros, 32 nulos, 48 vacíos, 0 valores textuales `NA` en el alcance auditado | El anexo JSON enumera cada ocurrencia por archivo y JSON Pointer. La guía semántica explica cada familia; ausencia de dato no significa cero. |
+| JUnit/Surefire backend | 44/44 aprobadas | Unitarias e integración backend ejecutada en CI |
+| Angular/Karma | 10/10 aprobadas | Unitarias frontend |
+| Newman API | 33/33 aserciones; 32 solicitudes | Integración API |
+| Behave/Selenium | 10/10 escenarios | Aceptación/interfaz automatizada |
+| Playwright | 15/15 | Funcionalidad y accesibilidad seleccionadas |
+| Autorización API RNF02 | 6/6 | Autenticación/roles y denegación de acceso |
+| axe-core | 9/9 rutas | Accesibilidad automática; no sustituye Narrador |
+| Compatibilidad Playwright | 1/1 | Perfil configurado en el workflow |
+| k6 | 6/6 perfiles y 5/5 umbrales por perfil | Humo, base, carga moderada, estrés, pico y sostenida |
 
-## Accesibilidad manual y correspondencia de versiones
+Los conteos de suites tienen unidades diferentes y no se suman como si fueran casos únicos. En el catálogo, CI reportó **48/48 casos automatizados aprobados**, 0 fallidos, tasa de aprobación 100%, cobertura de ejecución 48/50 = 96%. La tasa de automatización reportada es 48/48 = 100% de los casos clasificados como automatizables; hay dos casos de ejecución manual.
 
-La persona evaluadora confirma la repetición de ambos casos y que los resultados se mantuvieron aprobados. El acta [`despliegue-qa-a5db5e2.json`](../fase-2/evidencia-local-2026-12-01/despliegue-qa-a5db5e2.json) identifica el candidato y el QA HTTP 200. El nuevo registro manual conserva el resultado informado y sus límites:
+Las ejecuciones de `TC-NF-ACC-003` y `TC-NF-ACC-011` fueron comunicadas como aprobadas y repetibles por la persona evaluadora, con teclado y Narrador de Windows en Brave 1.100.59. La versión de Narrador/Windows, transcripción literal, capturas y número exacto de repeticiones no se reportaron. Se mantienen como evidencia manual informada, separada de CI. El commit de ese retest fue `a5db5e2`; entre este y el SHA CI solo se añadieron pruebas backend y documentación, sin cambios de código de producto en `backend`/`frontend`.
 
-- **Resultado comunicado:** aprobado para `TC-NF-ACC-003` y `TC-NF-ACC-011`.
-- **Entorno reportado:** QA `http://127.0.0.1:4202/`, candidato `a5db5e2d5caf39865b4256dc74587bbe869060ab`, Brave 1.100.59 y Narrador de Windows (versión no disponible).
-- **Estatus:** ambos aprobados en repetición manual reportada; `DEF-ACC-012` y `DEF-ACC-010` permanecen cerrados. El artefacto [`evidencia-manual-retest-2026-12-01.json`](evidencia-manual-retest-2026-12-01.json) documenta lo declarado; no se reconstruyen cantidad exacta de repeticiones, transcripción ni medios ausentes.
-- La corrida antigua de TestLink `Narrador-manual-2026-12-01-pre-fix-sin-SHA` se conserva como pre-fix; el nuevo conjunto tiene un nombre/build separado para evitar sobrescribir historia.
+### Cobertura y análisis estático CI
 
-## Seguridad dinámica — OWASP ZAP
+| Componente/herramienta | Líneas o statements | Ramas | Otros |
+|---|---:|---:|---:|
+| Backend — JaCoCo | 279/484 líneas = 57,64% | 147/366 = 40,16% | instrucciones 45,27%; métodos 61,11% |
+| Frontend — Karma/Istanbul | 105/148 líneas = 70,95%; statements 72,44% | 18/39 = 46,15% | funciones 58,62% |
+| SpotBugs | 9 hallazgos P2 ya presentes en la baseline | 0 nuevos | 1 `CT_CONSTRUCTOR_THROW`, 8 `EI_EXPOSE_REP2` |
+| TypeScript Compiler | 0 hallazgos | — | 0 nuevos contra baseline |
 
-Se ejecutó ZAP 2.17.0 contra `http://127.0.0.1:4202/` el 2026-12-01 a las 18:43 UTC. El spider encontró 41 URLs; el resumen del reporte registra 11 endpoints observados. El análisis fue pasivo, no autenticado y limitado al host de QA. No se ejecutó `activeScan`. El log reporta 1 error y 2 advertencias de ZAP, que deben revisarse antes de repetir una medición limpia.
+La cobertura frontend y backend se informa por separado; no se promedia entre herramientas. La propuesta de ramas añadió 13 pruebas backend focalizadas y la suite backend de CI pasó completa. La cobertura sigue dejando áreas sin ejercitar, en especial ramas y frontend; priorizar casos sobre ramas de negocio aún no cubiertas y mantener denominador/fingerprint constantes en cada comparación.
 
-El reporte lista 10 alertas: 1 alta, 4 medias, 3 bajas y 2 informativas. Entre ellas:
+### Rendimiento — k6
 
-- Alerta alta de librería vulnerable: `@angular/core` 17.3.12 en `vendor.js`, asociada por ZAP a `CVE-2026-52725`, `CVE-2026-50557`, `CVE-2026-32635`, `CVE-2026-88057`, `CVE-2026-27970` y `CVE-2026-54267`.
-- Medias: directivas/CSP, política cross-domain y falta de defensa anti-clickjacking.
-- Bajas: encabezados `Server` y `X-Powered-By`, y falta de `X-Content-Type-Options`.
-- Informativas: detección de aplicación web moderna y comentarios sospechosos.
+Todos los perfiles pasaron sus 5 umbrales, sin errores de petición observados. La corrida incluye hasta 1.000 VU en el perfil pico y 600 VU en estrés. El perfil pico alcanzó p95 435,90 ms y p99 737,37 ms; los demás perfiles y sus métricas completas se conservan en `quality-summary.json` y en el artifact CI. Esto acredita los umbrales declarados para ese entorno QA, no capacidad de producción.
 
-**Triage estático:** la alerta de Angular queda `needs_review`: el artefacto servido y el lockfile contienen 17.3.12, pero la alerta agrupada no prueba que la aplicación satisfaga los prerrequisitos de explotación de cada CVE. Las señales de cabeceras/CORS también quedan `needs_review` para el producto: están observadas en el servidor frontend local de QA, pero no se estableció que ese servidor ni su configuración sean el despliegue productivo. No se marca ninguna alerta como defecto confirmado solo por el reporte. No hay `SECURITY.md` de política en la raíz del proyecto.
+### Defectos y estabilidad
 
-Fuentes primarias de referencia para triage: [advisories de Angular](https://github.com/angular/angular/security/advisories), [CVE-2026-32635](https://github.com/advisories/GHSA-g93w-mfhg-p222), [CVE-2026-50557](https://github.com/advisories/GHSA-f3m7-gqxr-g87x), [CVE-2026-52725](https://github.com/advisories/GHSA-692r-grfm-v8x7) y [CVE-2026-54267](https://github.com/advisories/GHSA-rgjc-h3x7-9mwg).
+En el resumen de esta corrida hay 0 defectos confirmados vinculados a sus 48 casos automatizados, 0 casos fallidos y 0 defectos abiertos triados para ese alcance. No es una afirmación de que el producto no tenga defectos; el registro histórico conserva sus propios estados. La distribución de severidad de defectos confirmados ligados a fallos de esta corrida queda vacía porque no hubo fallos triados como defectos.
 
-Artefactos: [`zap-baseline-2026-12-01.html`](evidencia-zap-2026-12-01/zap-baseline-2026-12-01.html), [`zap-baseline-2026-12-01.log`](zap-baseline-2026-12-01.log) y [`zap-baseline-2026-12-01.yaml`](zap-baseline-2026-12-01.yaml). La API RNF02 (6 casos aprobados en CI) sigue siendo prueba funcional de autorización y no sustituye DAST.
+La métrica de inestabilidad actual es `null` / **no comparable**: tres ejecuciones históricas usan otro fingerprint. La referencia histórica 0/8 en tres repeticiones pertenece al SHA `39bbd975c3bd9781d01a8754402373d0e90ee981`; solo describe esa muestra antigua y no se traslada al candidato actual.
 
-## Análisis estático con SonarQube
+## TestLink — publicación y verificación
 
-La instancia local responde como SonarQube `26.11.0.134175`, pero `/api/authentication/validate` devuelve `valid=false`. No se encontró `SONAR_TOKEN` en el entorno, ni etapa Sonar en el `Jenkinsfile`, ni resultado previo para este candidato en el servidor. El análisis queda **bloqueado por autenticación**, no en cero y no aprobado. Para ejecutar se necesita un token de análisis autorizado ya configurado en Jenkins o entregado mediante el mecanismo aprobado; no se creó ni se expuso ningún secreto.
+Se creó el build `GitHub-Actions-13-1-a683a13` en el plan `Plan de pruebas - Dulce Miel` sin tocar el build histórico pre-fix. Se publicaron **49 resultados aprobados de 49 casos asociados al plan**. TestLink → Reports and Metrics → General Test Plan Metrics mostró 49 total, 49 aprobados, 0 fallidos, 0 bloqueados y 0 no ejecutados. El informe de publicación y el conjunto remitido están en [`testlink-publication-report`](testlink-publication-report-GitHub-Actions-13-1-a683a13-2026-12-01.json) y [`testlink-results`](testlink-results-GitHub-Actions-13-1-a683a13-2026-12-01.json).
 
-El scanner local 8.0.1 está instalado, pero sin token válido no se puede asociar el candidato, Quality Gate, reglas, bugs, vulnerabilidades, code smells, duplicación ni cobertura importada. Los resultados de JaCoCo y Karma anteriores se conservan como cobertura independiente y válida para build 12.
+**Excepción trazable:** `TC-F-026` recibió resultado aprobado en Playwright/CI (evidencia del flujo WhatsApp), pero TestLink devolvió código 3030: el caso no está asociado al plan. Está en Draft como `DM-50`, y el README del publicador instruye mantenerlo Draft hasta revisar el criterio fuente. Se excluyó deliberadamente de los 49 publicados; no se cambió su estado ni se ocultó el error. La acción siguiente es reconciliar caso, Excel y anexo fuente; completar revisión, promoverlo según el control del equipo, agregarlo al plan y publicar su resultado CI. Por esto no se afirma trazabilidad TestLink de 50/50.
 
-## TestLink y trazabilidad
+La corrida CI tenía `publish_testlink=false` y el paso de publicación del workflow fue omitido por falta de secretos TestLink en GitHub; la publicación de 49 se realizó después desde el entorno QA autorizado. No se guardó la clave API en los artefactos del repositorio.
 
-- El mapa tiene 50 IDs y `testcaseid` internos confirmados. En 48 registros `testcaseexternalid` está vacío; los dos con external ID son `TC-F-001` (`DM-1`, interno 4) y `TC-F-026` (`DM-50`, interno 238). Es una brecha de metadatos externos, pero no bloquea el simulacro del publicador, que usa los IDs internos existentes.
-- `TC-F-026` continúa en Draft. No se promueve a Final: la etapa de revisión del criterio fuente no está acreditada en TestLink.
-- La corrida histórica build 12 reporta publicación omitida y `publication_report_file=null`; el valor correcto es “no publicado”, no cero resultados.
-- La simulación actual del publicador pasó: **50 casos en mapa, 50 registrados, 0 pendientes; 50 aprobados, 0 no aprobados**. Se archivó el conjunto en [`testlink-results-a5db5e2-2026-12-01.json`](testlink-results-a5db5e2-2026-12-01.json) y el resultado reproducible del simulacro en [`testlink-dry-run-2026-12-01.json`](testlink-dry-run-2026-12-01.json). No se envió a TestLink: `TESTLINK_URL` y `TESTLINK_DEVKEY` no están configurados en este entorno. Publicación real y verificación de `DM-50` Draft siguen pendientes de sesión/credenciales autorizadas; el build pre-fix no se sobrescribe y la sesión visible de TestLink aún estaba seleccionada en ese build al verificarla.
+## SonarQube — análisis estático
 
-## Inventario de valores sin dato
+El análisis de `Dulce-Miel` quedó asociado a la versión `GitHub-Actions-13-1-a683a13` y al SHA candidato. El Quality Gate resultó **Passed**. Evidencia visible en [dashboard local](http://localhost:9000/dashboard?id=Dulce-Miel) y [registro sin secretos](sonarqube-analysis-GitHub-Actions-13-1-a683a13-2026-12-01.json). El token de análisis temporal fue revocado al finalizar.
 
-El anexo [`inventario-valores-metricas-2026-12-01.json`](inventario-valores-metricas-2026-12-01.json) registra todas las ocurrencias `0`, `null`, `NA` y cadena vacía encontradas en los JSON del alcance: métricas versionadas, resumen y resultados del build 12 y mapa TestLink. Sus interpretaciones son:
+- Código nuevo: 0 issues, 86,1% cobertura sobre 20 líneas, 0% duplicación y 0 hotspots nuevos.
+- Código global: 0 issues de seguridad (rating A), 6 de confiabilidad de severidad media (rating C), 0 de mantenibilidad (rating A), 50,1% en las 484 líneas reportadas para cobertura, 0 hotspots.
+- Los seis issues de confiabilidad están en `SecurityConfig.java` (regex con riesgo de retroceso superlineal) y cinco promesas sin manejo explícito en guards/servicios/componentes Angular. Constan abiertos; revisar intención y corregir/justificar uno por uno.
+- El tablero reporta `+4 issues` frente al análisis del 19-nov. La lectura más probable es el alcance ampliado a frontend esta vez, pues cinco de los seis hallazgos nuevos visibles están allí; debe confirmarse al comparar los parámetros de ambos análisis, no se atribuye como regresión de código.
+- La instancia Community Build advierte que no analiza inyecciones críticas como SQLi/XSS; además el scanner reportó librerías/tipos Java sin resolver. Por tanto el Quality Gate aprobado no es evidencia de seguridad exhaustiva. Cobertura Sonar global excluye el frontend al no existir `lcov.info` en el artifact; la cobertura frontend válida se informa por Karma/Istanbul arriba. No comparar ese 50,1% como cobertura completa del producto.
+- Community Build muestra el proyecto mediante una entrada de rama principal; el SHA/versión se registra para trazabilidad, pero no hubo comparación de ramas Sonar.
 
-- `0` en fallos, bloqueos, omitidos, defectos confirmados vinculados al build, retries, inestabilidad de la muestra, errores K6 o hallazgos nuevos: conteo medido igual a cero para esa métrica y ese alcance; no representa calidad global ni leakage.
-- `null` en release/leakage: cálculo bloqueado sin liberación y observación productiva. En `flaky_tests` del build 12: fingerprint no comparable; usar la línea base aparte solo para su muestra. En `publication_report_file`: publicación omitida. En `first_observed_on`: fecha histórica no registrada. En `cwe`: CWE no asignado al patrón. En `note`: campo narrativo opcional vacío.
-- Cadena vacía en external IDs: 48 campos de TestLink sin external ID, aunque existe ID interno. Registrar como metadato pendiente; la simulación valida la publicación con IDs internos. La sesión real también debe confirmar que el contenido/caso de `DM-50` ya está listo para salir de Draft.
-- No se encontraron valores textuales `NA` en las fuentes incluidas. Fuera del alcance enumerado no se afirma que no existan vacíos.
+## OWASP ZAP — seguridad dinámica
 
-## Mejoras técnicas priorizadas
+El baseline pasivo ZAP 2.17.0 fue no autenticado y contra QA local (`http://127.0.0.1:4202/`), no contra Azure productivo; rastreó 41 URLs y reportó 11 endpoints observados. No se hizo active scan ni pentest. Hay 1 alerta alta, 4 medias, 3 bajas y 2 informativas; resultados y análisis por alerta en [plan de remediación](PLAN-REMEDIACION-SEGURIDAD-ZAP-2026-12-01.md) y [artefactos ZAP](evidencia-zap-2026-12-01/).
 
-1. Con sesión autorizada de TestLink, publicar el build nuevo en modo real y verificar los resultados; revisar los external IDs vacíos y el estado Draft de `DM-50` sin sobrescribir el build pre-fix.
-2. Conservar como evidencia manual el retest reportado para ACC-003/ACC-011; completar versión de Narrador/Windows y una transcripción/captura si después se dispone de esos datos, sin invalidar los aprobados actuales.
-3. Revisar la versión Angular 17.3.12 con advisories oficiales y compatibilidad del proyecto; identificar qué CVE aplica a la configuración antes de fijar una actualización. Luego regenerar, escanear dependencias y repetir CI.
-4. Revisar configuración real de cabeceras y CORS del despliegue, distinguiendo servidor QA y Azure; aplicar CSP, `frame-ancestors`, `X-Content-Type-Options` y CORS mínimo donde corresponda, y retestar.
-5. Habilitar SonarQube con token existente y acceso limitado; analizar el mismo SHA, importar reportes JaCoCo/Karma coincidentes, guardar reglas/perfil y Quality Gate.
-6. Cobertura de ramas backend mejorada con pruebas focalizadas: build 12 31,42% → medición local posterior 40,16% (+8,74 pp; 147/366 ramas, 44/44 pruebas backend aprobadas). Ejecutar el mismo candidato en CI para fijar la evidencia reproducible; la cobertura frontend build 12 (46,15%) no cambió en esta medición.
-7. Repetir DAST pasivo tras corregir configuración y revisar los 3 avisos del scanner; añadir análisis autenticado solo después de definir una cuenta sintética y un alcance seguro. No enviar ZAP activo a producción.
-8. Mantener leakage bloqueado hasta release real y ventana de observación con registro de incidencias confirmadas.
+Prioridades técnicas propuestas:
 
-## Estado de salida
+1. **Alta — dependencia Angular 17.3.12 reportada vulnerable:** verificar CVE/versión afectada y prerrequisitos contra advisories oficiales y uso real; planificar actualización compatible, actualizar lockfile, ejecutar CI/DAST y confirmar que alerta desaparece. El reporte agrupado no prueba por sí solo explotabilidad.
+2. **Media — CSP y anti-clickjacking:** definir CSP con `frame-ancestors`, `form-action`, `base-uri` y fallback aplicable; desplegar `X-Frame-Options` si corresponde y retestar en el servidor correcto.
+3. **Media — CORS wildcard en recurso estático:** revisar CORS del API en rutas reales, no extrapolar el hallazgo estático a endpoints API; restringir orígenes si el backend lo requiere.
+4. **Baja — banners/headers:** quitar `X-Powered-By`/versión de `Server` y uniformar `X-Content-Type-Options: nosniff` en la configuración del host QA/deployment correspondiente.
+5. Repetir baseline pasivo después del cambio y revisar el error/las dos advertencias del escáner. Ejecutar escaneo autenticado/activo solo con alcance acordado y cuenta de prueba; nunca en producción.
 
-**Fase 4: trabajo técnico completado con tres verificaciones externas pendientes.** Se completaron inventario de valores faltantes, retest manual reportado, simulación TestLink para 50/50 casos, escaneo pasivo ZAP con triage inicial y pruebas de ramas con suite backend verde. La publicación real TestLink aún espera sesión autorizada; 48 external IDs vacíos son una brecha de metadatos y no impiden el simulacro. ZAP conserva alertas `needs_review`, que no se clasifican como vulnerabilidades confirmadas. La publicación real TestLink requiere habilitar credenciales/sesión, CI debe ejecutar el candidato de pruebas nuevo, y SonarQube se ejecutará como último punto cuando la persona evaluadora habilite su autenticación en el navegador. Defect leakage sigue bloqueado y sin porcentaje hasta una liberación productiva; no se computa como cero. Por estas limitaciones, no se afirma cumplimiento global del 100%.
+El reporte no fue convertido directamente en defectos confirmados: alertas quedan triadas `needs_review` hasta validar aplicabilidad, host/configuración y exploitabilidad.
+
+## Indicadores bloqueados y acciones para el cierre integral
+
+| Pendiente | Estado/evidencia que lo bloquea | Acción de cierre |
+|---|---|---|
+| Asociación y estado de `TC-F-026` en TestLink | Draft, no pertenece al plan (error API 3030); fuentes Excel/anexo requieren reconciliación | Revisar fuentes, aprobar versión del caso, asociar a plan y publicar el resultado CI ya aprobado |
+| Remediación ZAP | Hallazgos revisados y plan propuesto; no se implementaron correcciones | Aplicar priorización, decidir aplicabilidad, corregir y repetir DAST pasivo |
+| Resolución de 6 issues de confiabilidad Sonar | Abiertos, todos severidad Media | Revisar cada hallazgo, corregir o justificar técnicamente, volver a analizar SHA de cierre |
+| Precisión análisis Java Sonar | Dependencias/tipos no resueltos en scanner | Proveer classpath/librerías del build y ejecutar análisis limpio |
+| Cobertura frontend importable en Sonar | Artifact CI solo contiene HTML Karma, no `lcov.info` | Publicar `lcov.info` en CI, reanalizar e importar sin excluir frontend |
+| Estabilidad del SHA actual | Fingerprint distinto; valor no comparable | Repetir suite fijando SHA, navegador/runner, datos y semilla, registrar repeticiones y artefactos |
+| Defect leakage | Sin liberación productiva y sin ventana/fuente de bugs | Mantener bloqueado; medir solo tras liberar y observar la ventana acordada |
+| Prueba manual asistiva completa | Brave conocido; versión Narrador, versión Windows, transcripción/capturas no reportadas | Completar metadatos/evidencia si están disponibles; conservar resultado comunicado actual sin inventar datos |
+
+## Evidencias versionadas
+
+- Resumen CI y resultados originales: [`evidencia-ci-46759584485`](evidencia-ci-46759584485/); artefactos completos y logs: [GitHub Actions run 46759584485](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46759584485).
+- Publicación/TestLink: [`testlink-results-GitHub-Actions-13-1-a683a13-2026-12-01.json`](testlink-results-GitHub-Actions-13-1-a683a13-2026-12-01.json), [`testlink-publication-report-GitHub-Actions-13-1-a683a13-2026-12-01.json`](testlink-publication-report-GitHub-Actions-13-1-a683a13-2026-12-01.json), [`testlink-TC-F-026-pendiente-2026-12-01.json`](testlink-TC-F-026-pendiente-2026-12-01.json).
+- SonarQube: [`sonarqube-analysis-GitHub-Actions-13-1-a683a13-2026-12-01.json`](sonarqube-analysis-GitHub-Actions-13-1-a683a13-2026-12-01.json); token temporal revocado.
+- ZAP: [`PLAN-REMEDIACION-SEGURIDAD-ZAP-2026-12-01.md`](PLAN-REMEDIACION-SEGURIDAD-ZAP-2026-12-01.md) y reporte baseline adjunto.
+- Accesibilidad manual: [`evidencia-manual-retest-2026-12-01.json`](evidencia-manual-retest-2026-12-01.json).
+- Inventario de ceros, nulos, `NA` y vacíos: [`inventario-valores-metricas-2026-12-01.json`](inventario-valores-metricas-2026-12-01.json). Los nulos de leakage/inestabilidad siguen semánticamente bloqueados; no se sustituyen por 0.
+
+**Conclusión:** el candidato tiene una corrida CI verde con las suites configuradas, mediciones reproducibles de cobertura y k6, 49/49 casos publicados/aprobados en el plan TestLink y Quality Gate SonarQube aprobado. La calidad alcanzada está respaldada para ese alcance de QA. Aún no hay evidencia para afirmar 100% de cierre de rúbrica debido a `TC-F-026` fuera del plan, hallazgos Sonar/ZAP que requieren decisión técnica, estabilidad no comparable y métricas de producción no disponibles. No se declara defect leakage igual a cero.

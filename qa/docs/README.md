@@ -39,7 +39,10 @@ Cada porcentaje debe mostrar numerador, denominador, unidad y corrida fuente. To
 
 ## Fase 4 — reconciliación y análisis de seguridad
 
-- `fase-4/REPORTE-FASE-4-2026-12-01.md`: dictamen, métricas reconciliadas, trazabilidad, hallazgos DAST, bloqueo de SonarQube y mejoras priorizadas.
+- `fase-4/REPORTE-FASE-4-2026-12-01.md`: resultados actualizados de CI build 13-1, TestLink, SonarQube, ZAP, métricas, bloqueos y acciones para el cierre integral.
 - `fase-4/inventario-valores-metricas-2026-12-01.json`: inventario auditable de ceros, nulos, campos vacíos y valores `NA` dentro de las fuentes delimitadas.
 - `fase-4/evidencia-zap-2026-12-01/`: reporte HTML original y resumen JSON de OWASP ZAP 2.17.0 pasivo sobre QA; `fase-4/zap-baseline-2026-12-01.yaml` conserva el plan de ejecución.
-- La Fase 4 permanece parcial mientras falten SonarQube autenticado, reconciliación/publicación de TestLink, repetición manual atribuible al SHA final y triage/corrección de alertas.
+- `fase-4/evidencia-ci-46759584485/`: resumen JSON/HTML y resultados originales asociados al run GitHub Actions [46759584485](https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46759584485).
+- Los resultados TestLink publicados y su verificación están en `fase-4/testlink-publication-report-GitHub-Actions-13-1-a683a13-2026-12-01.json`; `TC-F-026` permanece Draft y fuera del plan hasta revisar el criterio fuente.
+- El análisis SonarQube del candidato se registra en `fase-4/sonarqube-analysis-GitHub-Actions-13-1-a683a13-2026-12-01.json`; el token temporal fue revocado. Los detalles y límites de cobertura/seguridad se documentan en el informe.
+- La ejecución y verificación están completadas, pero el cierre integral de rúbrica sigue condicionado por la trazabilidad de `TC-F-026`, los hallazgos pendientes Sonar/ZAP y métricas bloqueadas por ausencia de release (defect leakage) o fingerprint comparable (inestabilidad).

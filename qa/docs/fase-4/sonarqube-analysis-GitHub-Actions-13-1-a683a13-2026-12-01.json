@@ -1,0 +1,13 @@
+{
+  "candidate_sha": "a683a13a6f0a225d099a6ccef86181f768909610",
+  "project_key": "Dulce-Miel",
+  "version": "GitHub-Actions-13-1-a683a13",
+  "analysis_task_id": "2f3b67d5-872a-4b9e-b7bb-a53d84122705",
+  "dashboard": "http://localhost:9000/dashboard?id=Dulce-Miel",
+  "quality_gate": "passed",
+  "new_code": {"issues": 0, "coverage_pct": 86.1, "lines_to_cover": 20, "duplicated_lines_pct": 0.0, "new_security_hotspots": 0},
+  "overall": {"security_open_issues": 0, "security_rating": "A", "reliability_open_issues": 6, "reliability_rating": "C", "reliability_severity": "Medium x6", "maintainability_open_issues": 0, "maintainability_rating": "A", "coverage_pct": 50.1, "lines_to_cover": 484, "security_hotspots": 0},
+  "warnings": ["Analysis warnings were shown in SonarQube.", "Community Build warns it does not scan for critical injection vulnerabilities such as SQL injection and XSS.", "Scanner log reported unresolved Java libraries/types; Java analysis precision is reduced.", "Community Build analyzed the candidate through the project's single main-branch entry; dashboard records SHA/version, but branch comparison is unavailable."],
+  "token": {"temporary": true, "revoked_after_scan": true, "secret_recorded": false},
+  "observed_at_local": "2026-12-01"
+}
