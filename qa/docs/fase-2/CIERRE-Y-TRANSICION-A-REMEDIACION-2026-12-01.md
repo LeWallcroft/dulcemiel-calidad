@@ -2,7 +2,7 @@
 
 ## Dictamen de la fase 2
 
-Se cierra la fase 2 como un corte verificable de cobertura y resultados, con transferencia explícita de hallazgos abiertos. No se declara aceptación integral ni cumplimiento del 100% de la rúbrica: la matriz queda en 48 aprobados y 2 fallidos (96%). Los fallos son `TC-NF-ACC-003` y `TC-NF-ACC-011`, repetidos manualmente el 2026-12-01. Permanecen abiertos y Alta `DEF-ACC-012` y `DEF-ACC-010`.
+La fase 2 se conserva como baseline original: el resultado reportado entonces fue 48 aprobados y 2 fallidos (96%) en el frontend `619921f`. Después, en Fase 3, se desplegó `a5db5e2` y la persona evaluadora informó aprobados `TC-NF-ACC-003` y `TC-NF-ACC-011`; los defectos `DEF-ACC-012` y `DEF-ACC-010` se cierran con las limitaciones documentales anotadas en el registro de Fase 3.
 
 La observación manual se incorporó desde lo comunicado por la persona evaluadora. No se capturaron versiones de Narrador/navegador, SHA exacto observado durante locución, captura o audio; se conserva ese límite en la trazabilidad. No se atribuye la repetición a un SHA por inferencia. Build 11/run 46579427327 sigue siendo evidencia automatizada del candidato `619921f...`, en alcance independiente.
 
@@ -14,7 +14,7 @@ La observación manual se incorporó desde lo comunicado por la persona evaluado
 | 2 | Corregir mensajes de login para que Narrador anuncie error y resultado exitoso; permitir una pausa perceptible antes de navegación posterior al éxito. | Cambio fuente con pruebas de regresión de estructura, foco y navegación. | Ningún mensaje se pierde al montar/desmontar la región ni por la navegación. |
 | 3 | Hacer explícito el punto de entrada por teclado a la tabla/listado/detalle de pedidos, con nombre accesible y contenido alcanzable. | Regresión Playwright que verifica que Tab alcanza tabla y navegación hasta volver; axe sin regresiones. | El recorrido automatizado pasa con teclado y DOM accesible. |
 | 4 | Ejecutar CI completo sobre el commit de remediación y actualizar matriz, defectos, métricas y evidencia. | Run GitHub Actions/Jenkins, reportes de pruebas, cobertura, análisis estático, API, aceptación/funcional, K6 y métricas reproducibles. | Quality Gate verde; defectos de regresión reconciliados; sin sustituir evidencia manual. |
-| 5 | Repetir `TC-NF-ACC-003` y `TC-NF-ACC-011` manualmente con Narrador sobre el mismo SHA que pasó CI. | Resultado y evidencia por caso, versions de navegador/Narrador, palabras/estados anunciados y recorrido/foco. | Ambos casos pasan; solo entonces cerrar DEF-ACC-012/010 y actualizar la tasa integral. |
+| 5 | Repetir `TC-NF-ACC-003` y `TC-NF-ACC-011` manualmente con Narrador sobre el mismo SHA que pasó CI. | Resultado y evidencia por caso, versiones de navegador/Narrador, palabras/estados anunciados y recorrido/foco. | Completado en Fase 3: ambos aprobados según reporte de la persona evaluadora sobre QA actualizado; defectos cerrados. Faltan como soporte auditable las versiones y la evidencia sensorial adjunta, registradas como limitación. |
 | 6 | Completar pendientes de trazabilidad y métricas de rúbrica: aprobar formalmente `DM-50`/TC-F-026 y actualizar libro/anexo; estabilidad comparable; inventario de ceros, nulos, NA y campos vacíos; defect leakage. | Evidencia fuente enlazada, corridas repetidas del mismo fingerprint y revisión campo por campo. | No queda dato en `0`, `null`, `NA` o vacío sin respaldo/interpretación; leakage sigue bloqueado, sin porcentaje, hasta una liberación productiva y ventana observable. |
 
 ## Política de datos y métricas
@@ -44,3 +44,5 @@ En TestLink se creó en el plan existente el build QA **8**, `Narrador-manual-20
 ## Conclusión
 
 Fase 2: cerrada como baseline de validación, **no** como cierre de calidad. La siguiente fase de remediación tiene un commit CI verde y regresiones automatizadas aprobadas, pero aún requiere que una persona repita ambos casos con Narrador sobre ese SHA, registre la evidencia sensorial y cierre los defectos solo si pasan. Deben completarse además las brechas de TestLink/fuentes, estabilidad comparable e inventario de valores cero/null/NA/vacíos antes de afirmar cumplimiento total de la nueva rúbrica.
+
+El plan secuenciado de las fases restantes, sus evidencias y puertas de salida está en [PLAN-FASES-RESTANTES-CIERRE-RUBRICA.md](../PLAN-FASES-RESTANTES-CIERRE-RUBRICA.md).

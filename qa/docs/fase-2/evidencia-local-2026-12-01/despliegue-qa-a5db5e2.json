@@ -1,0 +1,27 @@
+{
+  "verified_at_local": "2026-12-01T12:27:10-05:00",
+  "application_candidate_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+  "documentation_checkout_head": "ca22a646110a530e94f858652913dd86c4927bcd",
+  "frontend_git_tree": "a4d3d37c8d8c66d53a3df6537ba8d2acd72ccaad",
+  "deployment": {
+    "compose_project": "dmqa-phase2",
+    "service_recreated": "frontend only",
+    "frontend_container_created_utc": "2026-12-01T17:27:10.912710285Z",
+    "frontend_image": "sha256:c8f991d5ecb62d7f07a265d1ac5475bb126dc4c89e7e5951ee8099efcb421191",
+    "backend_container_preserved": true,
+    "sql_container_and_data_preserved": true,
+    "url": "http://127.0.0.1:4202/",
+    "http_status": 200
+  },
+  "source_to_image_checks": {
+    "frontend/src/app/modules/auth/login/login.component.ts": "201769b8bf18e37e2090ca28118588bab5709c063632af4a5d250f65222c371b",
+    "frontend/src/app/modules/seguimiento/listado-pedidos/listado-pedidos.component.ts": "5a7fd63577f4da849dbc4adaa84ef274960121aa211519f474d2619893a3846f",
+    "frontend/src/app/modules/seguimiento/detalle-pedido/detalle-pedido.component.ts": "dbfc2723931a0b7657278d97d0fe6b1f72d3eaef1679cbf83badbf171c66de80"
+  },
+  "verification": "SHA-256 de los tres archivos de accesibilidad coincide entre checkout y contenedor frontend. La aplicación responde HTTP 200. El contenedor no tiene etiqueta Git; la atribución se basa en el árbol Git del frontend más los hashes de archivos verificados.",
+  "limits": [
+    "No representa una repetición de Narrador.",
+    "La observación manual previa del 2026-12-01 ocurrió antes de este despliegue y no demuestra el resultado del frontend a5db5e2.",
+    "El backend y SQL se preservaron desde el QA existente; este despliegue aislado no es producción."
+  ]
+}

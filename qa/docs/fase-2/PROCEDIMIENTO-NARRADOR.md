@@ -1,6 +1,6 @@
 # Verificación manual de lector de pantalla
 
-**Entorno:** `http://127.0.0.1:4202/` apunta al proxy del stack QA local `dmqa-phase2`. El 2026-12-01 se reconstruyó y recreó únicamente el frontend desde un checkout cuyo árbol `frontend` coincide con el candidato `619921f397c0441147ae4780d0cf7af9c35ebc92`; la raíz de checkout estaba en el commit documental `9ed8672`. Backend y SQL no se recrearon para preservar datos/cuentas. La respuesta HTTP 200 y hashes de árbol están en [evidencia de despliegue local](evidencia-local-2026-12-01/despliegue-qa-619921f.json). Azure no es sustituto, ya que puede servir otra versión y no es productivo. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
+**Entorno actual:** `http://127.0.0.1:4202/` apunta al proxy del stack QA local `dmqa-phase2`. El 2026-12-01 se recreó únicamente el frontend con el candidato `a5db5e2d5caf39865b4256dc74587bbe869060ab`; los hashes de archivos críticos coinciden entre checkout e imagen y la página devuelve HTTP 200. Backend y SQL/datos se conservaron. Evidencia actual: [despliegue QA a5db5e2](evidencia-local-2026-12-01/despliegue-qa-a5db5e2.json). La evidencia de [despliegue anterior 619921f](evidencia-local-2026-12-01/despliegue-qa-619921f.json) se conserva como historial. Azure no es sustituto; es otro entorno y no productivo. Datos exclusivamente sintéticos; no registrar contraseñas en capturas ni actas.
 
 ## Preparación
 
@@ -15,7 +15,7 @@
 3. Corregir con la cuenta QA y enviar. Verificar que el resultado de autenticación sea perceptible sin usar el mouse.
 4. **Aprobar** solo si los campos y botón se identifican, los errores y el resultado se comunican y no hay bloqueo de foco. Si una parte falla, registrar el paso y lo escuchado.
 
-**Repetición manual reportada (2026-12-01):** **Fallido.** Narrador reconoce botones, etiquetas y letras introducidas, pero no detecta/anuncia el campo o mensaje de error de usuario/credenciales, ni narra el resultado al ingresar con credenciales correctas. La asociación programática es un hallazgo histórico distinto, cerrado como `DEF-ACC-004`; la salida hablada sigue abierta en `DEF-ACC-012`. La región `role=alert/status` que pasó verificaciones DOM no es evidencia de locución real. Versiones de Narrador/navegador, commit exacto observado durante la repetición y grabación no se proporcionaron; la observación se registra con esos límites.
+**Repetición manual inicial (2026-12-01, frontend anterior `619921f`):** fallida; Narrador no anunció validación ni resultado de acceso. **Retest posterior a la actualización a `a5db5e2`: aprobado según reporte de la persona evaluadora**, quien confirmó que las pruebas quedan aprobadas. No se aportaron las frases pronunciadas ni se separaron los resultados de credenciales inválidas/válidas; tampoco se informaron versiones del lector/navegador ni se adjuntó evidencia sensorial. `DEF-ACC-012` queda cerrado con esa limitación documental explícita.
 
 ## `TC-NF-ACC-011` · seguimiento de pedidos
 
@@ -23,11 +23,11 @@
 2. Abrir el detalle con Enter. Recorrer todos sus datos y acciones en orden; comprobar que Narrador pronuncia la información del pedido y que se puede continuar o volver.
 3. **Aprobar** solo si la jerarquía, estados, datos y controles son comprensibles y el enlace no bloquea el recorrido. El bloqueo histórico debe revisarse expresamente.
 
-**Repetición manual reportada (2026-12-01):** **Fallido.** Solo se detectan los botones superiores; Tab no entra en la tabla/detalle del pedido y Narrador no anuncia la selección ni sus datos. Sigue abierto `DEF-ACC-010`. Aunque el candidato `619921f` aprobó `TC-NF-ACC-015` (foco de título/lista→detalle→volver) en CI, esto no confirma el acceso tabulado percibido ni lo que anuncia el lector real. Versiones de Narrador/navegador, commit exacto observado durante la repetición y grabación no se proporcionaron; la observación se registra con esos límites.
+**Repetición manual inicial (2026-12-01, frontend anterior `619921f`):** fallida; Tab no alcanzó tabla/detalle. **Retest posterior a actualizar QA a `a5db5e2`: aprobado según reporte de la persona evaluadora**, quien señaló que el detalle del producto se detecta siguiendo su jerarquía. La página QA se inspeccionó y muestra un encabezado de pedido, estado y tabla semántica con encabezados y fila de producto; CI aprobó `TC-NF-ACC-015`. No se adjuntó audio/captura ni se informaron versiones exactas. `DEF-ACC-010` queda cerrado y esa limitación documental permanece declarada.
 
 ## Registro de repetición y decisión de fase (2026-12-01)
 
-La persona evaluadora volvió a ejecutar ambos casos en QA y comunicó los resultados fallidos indicados arriba. No se adjuntaron captura/audio ni datos de versión del lector/navegador; por ello estos resultados verifican la repetición funcional percibida, pero no permiten atribuirla con certeza a un SHA del frontend. Se mantienen `DEF-ACC-012` y `DEF-ACC-010` abiertos, severidad Alta. La fase 2 queda cerrada como línea base de validación y transferencia de incidencias; ninguno de los dos casos se convierte en aprobado y el cierre integral de la rúbrica queda pendiente de remediación y retest.
+La persona evaluadora reportó el retest aprobado después de actualizar QA a `a5db5e2`; el fallo previo corresponde al frontend `619921f`. Ambos defectos (`DEF-ACC-012`, `DEF-ACC-010`) se cierran con la correlación CI y el reporte del retest. No se adjuntaron versiones del lector/navegador ni grabación/transcripción; no se inventan y quedan como limitación de evidencia, no como resultado de prueba vacío.
 
 ## Acta mínima por cada ID
 

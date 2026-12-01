@@ -105,10 +105,10 @@
 
 El usuario confirmó que, después de registrar el pedido, la coordinación del pago continúa por WhatsApp al número comercial +51 969892789. El sistema prepara un borrador wa.me con número de pedido, productos y total, omite datos personales innecesarios, no procesa pago ni envía mensajes automáticamente. Se relaciona con HU06/RF06 y TC-F-026.
 
-Para conservar la numeración fuente CA01–CA34, el cambio se controla como CHG-WA-001 y su condición como CHG-WA-CA-001. Son identificadores locales de cambio, separados del catálogo canónico hasta actualizar el anexo funcional fuente. La aceptación se verificó en CI build 11 y TestLink DM-50, aunque TestLink permanece Draft hasta revisión/final.
+Para conservar la numeración fuente CA01–CA34, el cambio se controla como CHG-WA-001 y su condición como CHG-WA-CA-001. La adenda funcional versionada formaliza el flujo sin renumerar CA01–CA34. El caso `TC-F-026` se incorporó al Excel versionado v1.1 (actualizado a v1.2 para reconciliar los resultados manuales) y aprobó tres repeticiones Playwright en QA; TestLink DM-50 sigue en Draft y requiere revisión/publicación en esa herramienta antes de declararlo formalmente activo allí.
 
 ## Lectura de cobertura y pendientes
 
 - Cada fila indica casos que declaran trazabilidad con el requisito. Para cobertura ejecutada hay que cruzar esos casos con github-current-run.json y conservar el resultado manual de ACC-003/ACC-011.
-- HU06/RF06/CA12–CA13 describen el registro de pedido; no incorporan por sí mismos la coordinación de pago. CHG-WA-001 expone el cambio hasta formalizarlo en el documento fuente.
+- HU06/RF06/CA12–CA13 describen el registro de pedido; no incorporan por sí mismos la coordinación de pago. CHG-WA-001 y CHG-WA-CA-001 quedan formalizados en la adenda funcional versionada; ver `ANEXO-FUNCIONAL-CHG-WA-001-V1.0-2026-12-01.md` y el Excel v1.2 del registro para el corte actual.
 - TC-NF-ACC-003 y TC-NF-ACC-011 mantienen observación manual fallida y defectos abiertos. Defect leakage queda no calculable (null) porque no hay liberación productiva ni ventana de incidencias.

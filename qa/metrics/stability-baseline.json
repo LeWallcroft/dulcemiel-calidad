@@ -1,22 +1,23 @@
 {
   "schema_version": "1.1",
-  "measured_at_utc": "2026-11-30T03:50:32+00:00",
+  "measured_at_utc": "2026-12-01T17:44:43+00:00",
   "provider": "QA local",
-  "environment": "QA local aislado dmqa-phase2; Chromium Playwright 1.58.0; misma semilla SQL; 14 IDs secuenciales",
+  "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
   "application_and_test_fingerprint": {
     "backend/src": "0fbea55ff0a8d1460f5cc600d9661a28f7239513",
-    "frontend/src": "c886f0933a2e5c42ba555f73c918e8afd966706f",
-    "qa/tests/non-functional/accessibility/pending_playwright_cases.py": "36ef91b5325ae48364c330159c1a43e36be94f68"
+    "frontend/src": "76cc4bdfce106e3cdbf4df795009b3c9a01d9bee",
+    "qa/tests/non-functional/accessibility/pending_playwright_cases.py": "7eec9194424f3aea725d07ab9af275eb450956fe"
   },
   "note": "Solo estos IDs y corridas con la misma versión y entorno forman el denominador; no representa todas las suites.",
   "runs": [
     {
-      "run_id": "phase2-flaky-1",
-      "results_path": "qa/docs/fase-2/evidencia-estabilidad-2026-11-29/phase2-flaky-1-results.json",
-      "sha256": "cafccc3e54f55b1cbea5d9ce44e9d52670152a5935b931c98d086fb0da7c3863",
+      "run_id": "phase3-stability-1",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run1/results.json",
+      "sha256": "b214dac4d25e95e5aed528a3b72784828fe48719b9b5a97567032e193b42d69c",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
+        "TC-F-026": "p",
         "TC-NF-ACC-001": "p",
         "TC-NF-ACC-002": "p",
         "TC-NF-ACC-004": "p",
@@ -30,18 +31,19 @@
         "TC-NF-ACC-013": "p",
         "TC-NF-ACC-015": "p"
       },
-      "commit": "b1908caf55c472608dd8ef1d32c6e3562c59cbaf",
-      "environment": "QA local aislado dmqa-phase2; Chromium Playwright 1.58.0; misma semilla SQL; 14 IDs secuenciales",
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
       "retry_count": 0,
       "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     },
     {
-      "run_id": "phase2-flaky-2",
-      "results_path": "qa/docs/fase-2/evidencia-estabilidad-2026-11-29/phase2-flaky-2-results.json",
-      "sha256": "3ca7c7a5888949b932fb1eac983349699e5570b8610a25005d4538a0cc6b7414",
+      "run_id": "phase3-stability-2",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run2/results.json",
+      "sha256": "57589ca8e9898618a1253a3973f4af3cb6a989c925111da2275915957d7b4f17",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
+        "TC-F-026": "p",
         "TC-NF-ACC-001": "p",
         "TC-NF-ACC-002": "p",
         "TC-NF-ACC-004": "p",
@@ -55,18 +57,19 @@
         "TC-NF-ACC-013": "p",
         "TC-NF-ACC-015": "p"
       },
-      "commit": "b1908caf55c472608dd8ef1d32c6e3562c59cbaf",
-      "environment": "QA local aislado dmqa-phase2; Chromium Playwright 1.58.0; misma semilla SQL; 14 IDs secuenciales",
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
       "retry_count": 0,
       "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     },
     {
-      "run_id": "phase2-flaky-3",
-      "results_path": "qa/docs/fase-2/evidencia-estabilidad-2026-11-29/phase2-flaky-3-results.json",
-      "sha256": "5e67530479e2fbe38ceb7d8ad6ba26d00721e707e6d90d6a27f57ed3ced29d95",
+      "run_id": "phase3-stability-3",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run3/results.json",
+      "sha256": "1870a27adf00f08cfe1eeb2f4901671063e186549d02e397cf727c57db3bec90",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
+        "TC-F-026": "p",
         "TC-NF-ACC-001": "p",
         "TC-NF-ACC-002": "p",
         "TC-NF-ACC-004": "p",
@@ -80,24 +83,24 @@
         "TC-NF-ACC-013": "p",
         "TC-NF-ACC-015": "p"
       },
-      "commit": "b1908caf55c472608dd8ef1d32c6e3562c59cbaf",
-      "environment": "QA local aislado dmqa-phase2; Chromium Playwright 1.58.0; misma semilla SQL; 14 IDs secuenciales",
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
       "retry_count": 0,
       "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     }
   ],
   "control": {
-    "commit": "b1908caf55c472608dd8ef1d32c6e3562c59cbaf",
-    "environment": "QA local aislado dmqa-phase2; Chromium Playwright 1.58.0; misma semilla SQL; 14 IDs secuenciales",
+    "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+    "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
     "repeat_count": 3,
-    "case_count_per_run": 14,
+    "case_count_per_run": 15,
     "retry_policy": "Sin reintentos configurados; retries por corrida: 0.",
     "comparison_rule": "Comparar solo estas corridas con el mismo fingerprint y entorno. Cambios posteriores invalidan el estimado."
   },
   "result": {
-    "cases_repeated": 14,
+    "cases_repeated": 15,
     "cases_flaky": 0,
     "flaky_rate_pct": 0.0,
-    "interpretation": "0/14 en 3 repeticiones controladas; no extrapolar a otras suites o versiones."
+    "interpretation": "0/15 en 3 repeticiones controladas; no extrapolar a otras suites o versiones."
   }
 }
