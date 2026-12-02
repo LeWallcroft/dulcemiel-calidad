@@ -8,9 +8,20 @@
 
 ## Dictamen
 
-Se ejecutaron y archivaron la corrida CI del candidato, el análisis SonarQube, la publicación/sincronización de resultados en TestLink y el triage de ZAP. `TC-F-026` se reconcilió, pasó a Final y se asoció al plan; las métricas de TestLink quedaron en 50/50. La fase completa los entregables de revisión y planificación aquí solicitados. **No se declara cierre integral de la rúbrica:** las remediaciones técnicas Sonar/ZAP, la estabilidad comparable y métricas que dependen de una liberación aún requieren trabajo posterior. No se altera el estado de hallazgos ni se sustituye evidencia faltante para elevar métricas.
+Se ejecutaron y archivaron la corrida CI del candidato, el análisis SonarQube, la publicación/sincronización de resultados en TestLink y el triage de ZAP. `TC-F-026` se reconcilió, pasó a Final y se asoció al plan; las métricas de TestLink quedaron en 50/50. **Dictamen: fase 4 cerrada respecto a los criterios de analizar resultados, identificar problemas, explicar sus causas y proponer mejoras sustentadas en evidencia.** La rúbrica no exige que todos los hallazgos queden corregidos para satisfacer estos criterios de análisis; por tanto, las remediaciones quedan como mejoras recomendadas para seguimiento, no como condición de cierre de esta fase. Las limitaciones de métricas generales de release y estabilidad permanecen registradas y no se convierten en 0 ni se declaran resueltas.
 
 El *defect leakage* sigue **bloqueado / sin porcentaje**: no hay versión productiva liberada ni ventana/fuente de incidentes. La estabilidad del candidato actual sigue **no comparable** porque el fingerprint difiere de la línea base. Ninguno se presenta como 0%.
+
+### Base del cierre frente a la rúbrica
+
+| Criterio evaluado | Evidencia y resultado |
+|---|---|
+| Identifica problemas | SonarQube: 6 issues abiertos Medium de confiabilidad en el proyecto Dulce Miel. ZAP: 1 alerta alta, 4 medias, 3 bajas y 2 informativas en el baseline QA. |
+| Explica causas y alcance | Para SonarQube se identifican las reglas y ubicaciones de las promesas no gestionadas y la regex; para ZAP se describen respuestas observadas, entorno, cobertura omitida y veredicto de triage por alerta. |
+| Propone mejoras sustentadas | Planes SonarQube y ZAP incluyen acciones técnicas priorizadas y criterios observables para verificar una eventual corrección. Son propuestas, no cambios implementados. |
+| Aporta resultados verificables | Reporte SonarQube y registro del análisis, baseline pasivo ZAP con artefactos originales, y estado final de TestLink 50/50 con `TC-F-026` trazado a CI. |
+
+La rúbrica en este criterio requiere **analizar**, **identificar causas** y **proponer mejoras**; no establece que todos los hallazgos deban quedar corregidos para cerrar esta fase. Por eso el cierre es válido para el trabajo de evaluación/documentación realizado, manteniendo visible el estado abierto de cada hallazgo.
 
 ## Candidato y corrida CI
 
@@ -89,13 +100,13 @@ Prioridades técnicas propuestas:
 
 El reporte no fue convertido directamente en defectos confirmados: alertas quedan triadas `needs_review` hasta validar aplicabilidad, host/configuración y exploitabilidad.
 
-## Indicadores bloqueados y acciones para el cierre integral
+## Seguimiento posterior y límites de la conclusión global
 
 | Pendiente | Estado/evidencia que lo bloquea | Acción de cierre |
 |---|---|---|
 | Asociación y resultado de `TC-F-026` en TestLink | Cerrado en TestLink: Final, asociado, Pass respaldado por CI; métricas generales 50/50 | Verificar que las fuentes versionadas concuerden; documentado en addendum TestLink |
-| Remediación ZAP | Hallazgos revisados y plan propuesto; no se implementaron correcciones | Aplicar priorización, decidir aplicabilidad, corregir y repetir DAST pasivo |
-| Resolución de 6 issues de confiabilidad Sonar | Abiertos, todos severidad Media | Revisar cada hallazgo, corregir o justificar técnicamente, volver a analizar SHA de cierre |
+| Mejoras ZAP recomendadas | Hallazgos identificados, causas/alcance analizados y plan sustentado en el baseline; no se implementaron cambios | Considerar el plan de remediación como trabajo posterior; no es bloqueo del criterio de análisis de fase 4 |
+| Mejoras SonarQube recomendadas | Seis issues abiertos de confiabilidad, identificados y explicados con propuesta técnica; no se implementaron cambios | Considerar el plan de remediación como trabajo posterior; no es bloqueo del criterio de análisis de fase 4 |
 | Precisión análisis Java Sonar | Dependencias/tipos no resueltos en scanner | Proveer classpath/librerías del build y ejecutar análisis limpio |
 | Cobertura frontend importable en Sonar | Artifact CI solo contiene HTML Karma, no `lcov.info` | Publicar `lcov.info` en CI, reanalizar e importar sin excluir frontend |
 | Estabilidad del SHA actual | Fingerprint distinto; valor no comparable | Repetir suite fijando SHA, navegador/runner, datos y semilla, registrar repeticiones y artefactos |
@@ -112,4 +123,4 @@ El reporte no fue convertido directamente en defectos confirmados: alertas queda
 - Accesibilidad manual: [`evidencia-manual-retest-2026-12-01.json`](evidencia-manual-retest-2026-12-01.json).
 - Inventario de ceros, nulos, `NA` y vacíos: [`inventario-valores-metricas-2026-12-01.json`](inventario-valores-metricas-2026-12-01.json). Los nulos de leakage/inestabilidad siguen semánticamente bloqueados; no se sustituyen por 0.
 
-**Conclusión de esta revisión:** TestLink quedó sincronizado y verificado en 50/50 aprobados para el build evaluado; `TC-F-026` conserva trazabilidad a CI y sus fuentes. El análisis SonarQube y la revisión ZAP quedaron documentados con los hallazgos, significado, riesgos, acciones y criterios de cierre. Esto completa las acciones documentales y de sincronización solicitadas para esta etapa. No significa que los hallazgos Sonar/ZAP estén corregidos ni que el proyecto cumpla el 100% de toda la rúbrica: los issues y remediaciones siguen abiertos, la estabilidad del SHA actual no es comparable y defect leakage permanece bloqueado por ausencia de liberación productiva/fuente de bugs. No se declara defect leakage igual a cero.
+**Conclusión de fase 4:** se evidencia la ejecución revisada, la trazabilidad de `TC-F-026` y la medición final de TestLink 50/50. Para SonarQube y ZAP, se documentaron hallazgos, causas, severidad/alcance, significado y propuestas de mejora vinculadas a los resultados observados. Con esto se satisface y cierra el criterio de análisis de problemas y propuesta de mejoras de la rúbrica. Las correcciones de Sonar/ZAP quedan recomendadas para una iteración posterior; no se afirma que estén hechas. Este cierre de fase no equivale a declarar cumplida al 100% la rúbrica global: la estabilidad del SHA actual no es comparable y defect leakage continúa bloqueado por ausencia de liberación productiva y fuente/ventana de incidentes. No se declara defect leakage igual a cero.
