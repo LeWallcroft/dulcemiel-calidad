@@ -56,7 +56,7 @@
 
 **Puerta de salida:** trazabilidad consistente y auditable; estados y métricas reconciliados con sus fuentes; SonarQube y seguridad dinámica ejecutados o marcados bloqueados con motivo y evidencia requerida; ningún `0/NA/null/vacío` sin explicación; limitaciones (leakage, estabilidad o cobertura) declaradas en vez de maquilladas.
 
-**Estado de cierre:** trabajo técnico ejecutado y documentado; la fase se mantiene parcial hasta publicar/verificar TestLink, ejecutar en CI el candidato con pruebas de ramas nuevas y realizar SonarQube al final, después de que la persona evaluadora abra autenticación. Se generó el inventario 0/null/NA/vacío; ZAP pasivo fue ejecutado y triado inicialmente; el retest manual de accesibilidad fue repetido y reportado aprobado en QA del SHA `a5db5e2`; la simulación TestLink confirma 50/50 casos registrados y aprobados; y la cobertura backend aumentó en la corrida local de 31,42% a 40,16% de ramas con la suite completa aprobada. La publicación real TestLink espera sesión autorizada y el estado Draft de DM-50 requiere revisión. ZAP conserva alertas por revisar. SonarQube queda como último punto de ejecución; la publicación real TestLink y la corrida CI de cobertura también están pendientes de sus respectivas sesiones/ejecuciones. Defect leakage permanece bloqueado, sin porcentaje, por ausencia de release productivo. Ver [`REPORTE-FASE-4-2026-12-01.md`](fase-4/REPORTE-FASE-4-2026-12-01.md).
+**Estado de cierre (actualizado 2026-12-01):** fase 4 cerrada para el criterio de rúbrica de análisis: resultados SonarQube/ZAP identificados, causas y alcance explicados, y mejoras propuestas con sustento en los reportes. TestLink está reconciliado en 50/50; `TC-F-026` quedó Final, asociado y aprobado con evidencia del run CI 46759584485. SonarQube confirmó seis issues abiertos de confiabilidad y ZAP completó baseline pasivo/triage. Las correcciones Sonar/ZAP quedan como seguimiento recomendado, no como requisito de salida de esta fase. La estabilidad comparable sigue pendiente y defect leakage sigue bloqueado/sin porcentaje por ausencia de release productivo. Ver [`REPORTE-FASE-4-2026-12-01.md`](fase-4/REPORTE-FASE-4-2026-12-01.md).
 
 ### Fase 5 — Informe final, auditoría de rúbrica y entrega
 
@@ -74,18 +74,19 @@
 
 **Puerta de salida:** informe reproducible y coherente con las fuentes; cada afirmación porcentual tiene denominador y evidencia; los objetivos parciales/bloqueados están identificados claramente. El proyecto solo se declara al 100% si cada criterio obligatorio de la rúbrica tiene evidencia suficiente y aprobada.
 
-**Estado:** no iniciada como cierre final; depende de las puertas de salida de fases 3 y 4.
+**Estado:** siguiente fase; las fases 3 y 4 están cerradas bajo sus criterios documentados. No se inicia hasta validar el alcance de esta fase con la persona evaluadora.
 
 ## Orden de ejecución recomendado
 
-1. Con una sesión TestLink autorizada, publicar el build independiente usando los IDs internos ya validados, revisar DM-50 y guardar el reporte; los external IDs vacíos son metadatos pendientes, no bloquean el simulacro.
-2. Ejecutar SonarQube al final, una vez abierta la autenticación, sobre el SHA candidato e importar cobertura coincidente.
-3. Continuar triage de ZAP y revisar la configuración de Angular/CSP/CORS/cabeceras según el entorno al que corresponden las alertas.
-4. Ejecutar en CI la nueva suite backend para respaldar allí el resultado local de cobertura de ramas.
-5. Medir defect leakage cuando exista una liberación real y ventana observable; no asignar 0% antes.
-6. Auditar trazabilidad OE1–OE7 y redactar/entregar el informe final.
+1. Congelar y registrar el commit, entorno y configuración que serán el candidato de entrega; comprobar si hubo cambios después del último run CI.
+2. Actualizar la matriz integral y auditar trazabilidad OE1–OE7 → requisitos/HU/CA → casos → ejecución/CI/TestLink → defectos → evidencias.
+3. Consolidar métricas verificables por denominador y fuente; mantener estabilidad como no comparable y defect leakage bloqueado/sin porcentaje hasta tener una liberación productiva y ventana de observación.
+4. Vincular los reportes y artefactos ya producidos: CI, cobertura, funcionales/no funcionales, TestLink 50/50, SonarQube, ZAP y aceptación manual; explicitar sus alcances y límites.
+5. Documentar defectos abiertos, severidad, causas, riesgos y mejoras propuestas; diferenciar recomendaciones de remediaciones ejecutadas y verificadas.
+6. Auditar consistencia de cifras, SHA, fechas, enlaces, matriz, informe y anexos; clasificar cada criterio de rúbrica como cumplido, parcial o bloqueado con evidencia.
+7. Versionar y entregar el informe final y sus anexos; declarar 100% solo si todos los criterios obligatorios tienen evidencia suficiente. Si la rúbrica requiere una métrica hoy bloqueada, mantenerla así y explicitar su condición de medición.
 
-La repetición de ACC-003/ACC-011 se reporta aprobada y estable sobre QA del candidato `a5db5e2`; evidencia y metadatos faltantes se describen en el reporte de Fase 4.
+Las recomendaciones de remediación Sonar/ZAP pueden permanecer como riesgos abiertos en el informe de fase 5 si se declaran, justifican y priorizan; su implementación y retest son trabajo técnico posterior, salvo que el dictamen de la rúbrica o la revisión final determine un criterio de aprobación que los haga obligatorios.
 
 ## Fuentes de estado
 
