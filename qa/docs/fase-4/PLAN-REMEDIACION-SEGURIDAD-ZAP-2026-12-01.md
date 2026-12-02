@@ -37,6 +37,30 @@ Las categorías de abajo separan **severidad del scanner** de **veredicto de tri
 6. **Regresión de seguridad:** añadir checks de cabeceras y CORS al pipeline; repetir OWASP ZAP Baseline pasivo en QA tras cada remediación. Revisar errores/advertencias del scanner y cubrir rutas/API autenticadas con cuenta sintética antes de ampliar alcance. Escaneo activo requiere alcance y aprobación separados.
 7. **Evidencia final:** guardar commit, entorno, configuración, run CI, reporte ZAP previo/posterior, triage actualizado, resultados de regresión y decisión por finding. Cerrar solo hallazgos corregidos y verificados; los restantes permanecen abiertos con motivo/plan.
 
+## Registro operativo para dar seguimiento
+
+Este plan queda **concluido como producto de revisión y recomendación**, no como remediación ejecutada. A la fecha de esta revisión no se asignaron personas ni fechas; las funciones indicadas son sugerencias de coordinación y deben ser asignadas por el equipo.
+
+| ID | Finding | Prioridad | Responsable funcional sugerido | Estado actual | Evidencia requerida para cerrar |
+|---|---|---:|---|---|---|
+| ZAP-01 | Angular 17.3.12 y advisories agrupados | P1 | Mantenedor frontend + QA | Pendiente de revisión de compatibilidad/actualización; triage `needs_review` | Versión soportada seleccionada, advisories revisados, lockfile, build/CI/regresión y nuevo ZAP en el SHA actualizado |
+| ZAP-02 | CSP ausente en `/` | P1 | Responsable de servidor/proxy + frontend | Pendiente | Cabecera `Report-Only`, revisión de reportes, política aprobada, enforcement en rutas de aplicación y error |
+| ZAP-03 | Anti-clickjacking ausente | P1 | Responsable de servidor/proxy | Pendiente | `frame-ancestors` (y `X-Frame-Options` si aplica) en rutas y errores, probado por cabeceras |
+| ZAP-04 | Directivas CSP incompletas en respuesta 404 | P2 | Responsable de servidor/proxy | Pendiente | `base-uri`, `form-action`, `frame-ancestors` explícitas; repetir solicitud inexistente |
+| ZAP-05 | CORS wildcard observado en `vendor.js`; API no inspeccionada | P2 | Backend + responsable de proxy + QA | Pendiente de retest de API; wildcard del estático no demostrado como exposición de datos | Preflight y origen permitido/rechazado en endpoints API, con y sin credenciales; verificar no reflexión arbitraria de Origin |
+| ZAP-06 | `X-Content-Type-Options` inconsistente | P2 | Responsable de servidor/proxy | Pendiente | `nosniff` en HTML/assets/API/error aplicables y evidencia de respuesta por ruta |
+| ZAP-07 | `X-Powered-By: Express` | P3 | Mantenedor de servidor/proxy | Pendiente | Cabecera ausente en respuesta externa QA |
+| ZAP-08 | Banner `Server: nginx/1.31.10` | P3 | Responsable de host/proxy | Pendiente, requiere acceso al entorno | Banner/version omitido o riesgo residual aceptado y documentado |
+| ZAP-09 | Aplicación web moderna | Informativo | QA | No accionable | Conservar clasificación informativa; sin corrección necesaria |
+| ZAP-10 | Comentario de runtime clasificado sospechoso | Informativo | QA | No accionable para la evidencia revisada | No hay secreto ni dato operacional; reabrir solo ante evidencia distinta |
+
+### Gate para el retest y cierre
+
+- El escaneo original fue **pasivo y no autenticado** sobre QA local. La primera repetición debe usar el mismo alcance y versión comparable para medir cambio; después se agrega, por separado, cobertura de API autenticada con cuenta sintética.
+- Adjuntar baseline y retest HTML/JSON/log, fecha/hora, SHA, URL/ambiente, configuración efectiva de proxy, advertencias/errores del scanner y una tabla de findings originales vs. nuevos.
+- No declarar “sin alertas” si el scanner tuvo error, rutas omitidas o coverage insuficiente. Los hallazgos no reproducidos se marcan “no observados en retest”, no “corregidos”, salvo que evidencia de configuración/código confirme la remediación.
+- Ninguna acción del plan se considera completada por este documento. Active scan/pentest queda fuera de alcance de esta ejecución y requiere una evaluación autorizada específica.
+
 ## Limitaciones y conclusión
 
 El hallazgo de dependencia es la señal de mayor prioridad; los advisories asociados enumeran condiciones distintas y el análisis estático no halló los mecanismos específicos requeridos en el código frontend actual. Mantener `needs_review` hasta actualizar dependencias y confirmar ruta/build desplegado. Las cabeceras sin protección están verificadas en el servidor QA observado y requieren corrección en el proxy/configuración efectiva. CORS wildcard se observó en recurso estático público, mientras que el API no quedó dentro de la superficie escaneada. Las alertas informativas se clasifican sin defecto.
