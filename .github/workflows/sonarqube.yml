@@ -1,0 +1,88 @@
+name: Dulce Miel - SonarQube del candidato
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: SHA exacto del candidato ya aprobado por el workflow de calidad
+        required: true
+        type: string
+      quality_run_id:
+        description: ID de la corrida de calidad del mismo SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  sonar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      QUALITY_RUN_ID: ${{ inputs.quality_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          fetch-depth: 0
+
+      - name: Validar destino SonarQube y credenciales
+        shell: bash
+        run: |
+          if [[ -z "$SONAR_HOST_URL" || -z "$SONAR_TOKEN" ]]; then
+            echo 'Configurar variable SONAR_HOST_URL y secreto SONAR_TOKEN en este repositorio.' >&2
+            exit 1
+          fi
+          if [[ "$SONAR_HOST_URL" =~ ^https?://(localhost|127\.0\.0\.1)(:|/) ]]; then
+            echo 'Un runner alojado por GitHub no puede alcanzar el SonarQube del equipo mediante localhost.' >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --connect-timeout 10 "$SONAR_HOST_URL/api/system/status" >/dev/null
+
+      - name: Descargar evidencias de la corrida de calidad
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.quality_run_id }}
+          pattern: dulce-miel-quality-*
+          merge-multiple: true
+          path: .
+          github-token: ${{ github.token }}
+
+      - name: Comprobar SHA y cobertura importable
+        shell: bash
+        run: |
+          report="qa/metrics/reports/${QUALITY_RUN_ID}/quality-summary.json"
+          test -s "$report"
+          test -s backend/target/site/jacoco/jacoco.xml
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          actual_sha="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["metadata"]["commit"])' "$report")"
+          if [[ "$actual_sha" != "$CANDIDATE_SHA" ]]; then
+            echo 'La corrida de calidad no corresponde al SHA elegido.' >&2
+            exit 1
+          fi
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["metadata"]["build_result"] == "success"' "$report"
+          echo 'La cobertura Java corresponde al candidato. El artefacto actual no contiene lcov.info de Angular.'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compilar clases Java para análisis
+        run: bash backend/mvnw -B -ntp -f backend/pom.xml -DskipTests package
+
+      - name: Analizar backend y frontend
+        uses: SonarSource/sonarqube-scan-action@v7
+        with:
+          args: >-
+            -Dsonar.projectKey=Dulce-Miel
+            -Dsonar.projectVersion=${{ inputs.candidate_sha }}
+            -Dsonar.sources=backend/src/main/java,frontend/src
+            -Dsonar.java.binaries=backend/target/classes
+            -Dsonar.coverage.jacoco.xmlReportPaths=backend/target/site/jacoco/jacoco.xml
+            -Dsonar.qualitygate.wait=true
