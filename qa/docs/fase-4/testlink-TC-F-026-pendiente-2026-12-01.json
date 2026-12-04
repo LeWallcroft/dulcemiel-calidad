@@ -1,0 +1,12 @@
+{
+  "case_id": "TC-F-026",
+  "testlink_status": "Draft",
+  "ci_result": "passed",
+  "testlink_result_published": false,
+  "ci_evidence": {
+    "tool": "Playwright; casos funcionales y accesibilidad",
+    "detail": "Pedido confirmado; enlace wa.me correcto con número, producto y total; sin teléfono/dirección; el mensaje no se envía automáticamente.",
+    "artifact": "qa/artifacts/build-13-1de14f63/pending-playwright/TC-F-026.png"
+  },
+  "reason": "TestLink API error 3030: el caso no está asociado a Plan de pruebas - Dulce Miel. Se conserva como Draft hasta reconciliar el criterio fuente, según qa/testlink/README.md."
+}

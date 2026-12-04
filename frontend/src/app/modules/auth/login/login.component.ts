@@ -11,21 +11,28 @@ import { AuthService } from '../../../autenticaciones/auth.service';
         <h1>Iniciar sesion</h1>
         <p>Accede para comprar, revisar tu carrito y seguir tus pedidos.</p>
 
-        <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+        <div id="login-feedback" class="alert alert-danger" role="alert" aria-live="assertive"
+          aria-atomic="true" tabindex="-1" [hidden]="!error">{{ error }}</div>
+        <div id="login-success" class="alert alert-success" role="status" aria-live="polite"
+          aria-atomic="true" tabindex="-1" [hidden]="!success">{{ success }}</div>
 
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input class="form-control" type="email" formControlName="email" autocomplete="email">
-            <small class="text-danger" *ngIf="form.controls.email.touched && form.controls.email.invalid">
+            <label class="form-label" for="login-email">Email</label>
+            <input id="login-email" class="form-control" type="email" formControlName="email" autocomplete="email"
+              [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid ? 'true' : null"
+              [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'login-email-error' : null">
+            <small id="login-email-error" class="text-danger" role="alert" *ngIf="form.controls.email.touched && form.controls.email.invalid">
               Ingresa un email valido.
             </small>
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Contrasena</label>
-            <input class="form-control" type="password" formControlName="password" autocomplete="current-password">
-            <small class="text-danger" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+            <label class="form-label" for="login-password">Contrasena</label>
+            <input id="login-password" class="form-control" type="password" formControlName="password" autocomplete="current-password"
+              [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid ? 'true' : null"
+              [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'login-password-error' : null">
+            <small id="login-password-error" class="text-danger" role="alert" *ngIf="form.controls.password.touched && form.controls.password.invalid">
               La contrasena es requerida.
             </small>
           </div>
@@ -44,6 +51,7 @@ import { AuthService } from '../../../autenticaciones/auth.service';
 export class LoginComponent {
   loading = false;
   error = '';
+  success = '';
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -64,12 +72,20 @@ export class LoginComponent {
 
     this.loading = true;
     this.error = '';
+    this.success = '';
 
     this.authService.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate([this.authService.canAccessAdmin() ? '/dashboard' : '/productos']),
+      next: () => {
+        this.loading = false;
+        this.success = 'Inicio de sesion exitoso. Abriendo tu cuenta.';
+        window.setTimeout(() => {
+          void this.router.navigate([this.authService.canAccessAdmin() ? '/dashboard' : '/productos']);
+        }, 3000);
+      },
       error: (err) => {
         this.error = err.error?.message || 'No se pudo iniciar sesion.';
         this.loading = false;
+        window.setTimeout(() => document.getElementById('login-feedback')?.focus(), 0);
       }
     });
   }

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CarritoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">CarritoController.java</span></div><h1>CarritoController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import com.dulcemiel.backend.model.AuthUser;
+import com.dulcemiel.backend.service.AuthSupport;
+import com.dulcemiel.backend.service.ImageUrlService;
+import com.dulcemiel.backend.service.ResponseService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/carrito&quot;)
+public class CarritoController {
+    private final JdbcTemplate jdbc;
+    private final AuthSupport auth;
+    private final ImageUrlService images;
+    private final ResponseService responses;
+
+<span class="fc" id="L24">    public CarritoController(JdbcTemplate jdbc, AuthSupport auth, ImageUrlService images, ResponseService responses) {</span>
+<span class="fc" id="L25">        this.jdbc = jdbc;</span>
+<span class="fc" id="L26">        this.auth = auth;</span>
+<span class="fc" id="L27">        this.images = images;</span>
+<span class="fc" id="L28">        this.responses = responses;</span>
+<span class="fc" id="L29">    }</span>
+
+    @GetMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; get(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                            HttpServletRequest request) {
+<span class="nc" id="L34">        AuthUser user = auth.user(authorization);</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L36">        var rows = jdbc.queryForList(&quot;&quot;&quot;</span>
+                SELECT c.id, c.producto_id, c.cantidad, c.precio_unitario,
+                       p.nombre, p.precio, CAST(CASE WHEN p.imagen_data IS NULL THEN 0 ELSE 1 END AS BIT) AS tiene_imagen
+                FROM carrito c JOIN productos p ON c.producto_id = p.id
+                WHERE c.usuario_id = ?
+<span class="nc" id="L41">                &quot;&quot;&quot;, user.userId());</span>
+<span class="nc" id="L42">        var data = rows.stream().map(row -&gt; images.product(request, row)).toList();</span>
+<span class="nc" id="L43">        BigDecimal total = data.stream()</span>
+<span class="nc" id="L44">                .map(row -&gt; decimal(row.get(&quot;precio&quot;)).multiply(decimal(row.get(&quot;cantidad&quot;))))</span>
+<span class="nc" id="L45">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+<span class="nc" id="L46">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, data, &quot;total&quot;, total.setScale(2).toString());</span>
+    }
+
+    @PostMapping(&quot;/agregar&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; add(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                            @RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L52">        AuthUser user = auth.user(authorization);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="fc" id="L54">        Integer productId = integer(body.get(&quot;producto_id&quot;));</span>
+<span class="fc" id="L55">        Integer quantity = integer(body.get(&quot;cantidad&quot;));</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        if (productId == null || quantity == null) return responses.error(HttpStatus.BAD_REQUEST, &quot;Producto ID y cantidad son requeridos&quot;);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (quantity &lt; 1) return responses.error(HttpStatus.BAD_REQUEST, &quot;La cantidad debe ser mayor que cero&quot;);</span>
+<span class="fc" id="L58">        var products = jdbc.queryForList(&quot;SELECT precio, stock FROM productos WHERE id = ?&quot;, productId);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        if (products.isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Producto no encontrado&quot;);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (integer(products.get(0).get(&quot;stock&quot;)) &lt; quantity) return responses.error(HttpStatus.BAD_REQUEST, &quot;Stock insuficiente&quot;);</span>
+<span class="fc" id="L61">        var existing = jdbc.queryForList(&quot;SELECT id, cantidad FROM carrito WHERE usuario_id = ? AND producto_id = ?&quot;, user.userId(), productId);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        int currentQuantity = existing.isEmpty() ? 0 : integer(existing.get(0).get(&quot;cantidad&quot;));</span>
+<span class="fc" id="L63">        int requestedTotal = currentQuantity + quantity;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (requestedTotal &gt; integer(products.get(0).get(&quot;stock&quot;))) {</span>
+<span class="fc" id="L65">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Stock insuficiente&quot;);</span>
+        }
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (existing.isEmpty()) {</span>
+<span class="fc" id="L68">            jdbc.update(&quot;INSERT INTO carrito (usuario_id, producto_id, cantidad, precio_unitario) VALUES (?, ?, ?, ?)&quot;,</span>
+<span class="fc" id="L69">                    user.userId(), productId, quantity, products.get(0).get(&quot;precio&quot;));</span>
+        } else {
+<span class="nc" id="L71">            jdbc.update(&quot;UPDATE carrito SET cantidad = ? WHERE id = ?&quot;,</span>
+<span class="nc" id="L72">                    requestedTotal, existing.get(0).get(&quot;id&quot;));</span>
+        }
+<span class="fc" id="L74">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Producto agregado al carrito&quot;);</span>
+    }
+
+    @PutMapping(&quot;/actualizar&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; update(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L80">        AuthUser user = auth.user(authorization);</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="fc" id="L82">        Integer cartId = integer(body.get(&quot;carrito_id&quot;));</span>
+<span class="fc" id="L83">        Integer quantity = integer(body.get(&quot;cantidad&quot;));</span>
+<span class="pc bpc" id="L84" title="1 of 4 branches missed.">        if (cartId == null || quantity == null) return responses.error(HttpStatus.BAD_REQUEST, &quot;Carrito ID y cantidad son requeridos&quot;);</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (quantity &lt; 1) return responses.error(HttpStatus.BAD_REQUEST, &quot;La cantidad debe ser mayor que cero&quot;);</span>
+<span class="nc" id="L86">        var items = jdbc.queryForList(&quot;SELECT producto_id FROM carrito WHERE id = ? AND usuario_id = ?&quot;, cartId, user.userId());</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (items.isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Item no encontrado en el carrito&quot;);</span>
+<span class="nc" id="L88">        Number stock = jdbc.queryForObject(&quot;SELECT stock FROM productos WHERE id = ?&quot;, Number.class, items.get(0).get(&quot;producto_id&quot;));</span>
+<span class="nc bnc" id="L89" title="All 4 branches missed.">        if (stock != null &amp;&amp; stock.intValue() &lt; quantity) return responses.error(HttpStatus.BAD_REQUEST, &quot;Stock insuficiente&quot;);</span>
+<span class="nc" id="L90">        jdbc.update(&quot;UPDATE carrito SET cantidad = ? WHERE id = ?&quot;, quantity, cartId);</span>
+<span class="nc" id="L91">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Carrito actualizado&quot;);</span>
+    }
+
+    @DeleteMapping(&quot;/{carritoId}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; delete(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @PathVariable Integer carritoId) {
+<span class="nc" id="L97">        AuthUser user = auth.user(authorization);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L99">        int rows = jdbc.update(&quot;DELETE FROM carrito WHERE id = ? AND usuario_id = ?&quot;, carritoId, user.userId());</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Item no encontrado&quot;);</span>
+<span class="nc" id="L101">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Producto eliminado del carrito&quot;);</span>
+    }
+
+    @DeleteMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; clear(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="nc" id="L106">        AuthUser user = auth.user(authorization);</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (user == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L108">        jdbc.update(&quot;DELETE FROM carrito WHERE usuario_id = ?&quot;, user.userId());</span>
+<span class="nc" id="L109">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Carrito vaciado&quot;);</span>
+    }
+
+    private static Integer integer(Object value) {
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (!(value instanceof Number number)) return null;</span>
+        try {
+<span class="fc" id="L115">            return new BigDecimal(number.toString()).intValueExact();</span>
+<span class="fc" id="L116">        } catch (ArithmeticException | NumberFormatException ex) {</span>
+<span class="fc" id="L117">            return null;</span>
+        }
+    }
+
+    private static BigDecimal decimal(Object value) {
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        return value instanceof BigDecimal bd ? bd : new BigDecimal(String.valueOf(value));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

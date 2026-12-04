@@ -1,0 +1,18 @@
+D
+DulceMiel
+Productos
+Iniciar Sesión
+Registrarse
+Crear cuenta
+Registrate para guardar tu carrito y hacer pedidos.
+El email ya está registrado
+Nombre
+Nombre obligatorio.
+Email
+Email obligatorio.
+Contrasena
+Contrasena obligatoria.
+Confirmar contrasena
+Repite la contrasena.
+Registrarme
+Ya tengo una cuenta

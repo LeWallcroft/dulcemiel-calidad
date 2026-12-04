@@ -1,56 +1,106 @@
 {
-  "schema_version": "1.0",
-  "measured_at_utc": "2026-11-13T03:00:00Z",
+  "schema_version": "1.1",
+  "measured_at_utc": "2026-12-01T17:44:43+00:00",
   "provider": "QA local",
-  "environment": "QA local aislado; Chrome/Chromium Playwright; same local SQL QA seed.",
+  "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
   "application_and_test_fingerprint": {
-    "backend/src": "c8a2ea0f898fad6ed0e943ef77fb55ade29a448a",
-    "frontend/src": "db92f4d43b9aa0edac41b2476ffcdf6fada17522",
-    "qa/tests/non-functional/accessibility/pending_playwright_cases.py": "1517f51242f7d832fdb95420ca664d49057f6e84"
+    "backend/src": "0fbea55ff0a8d1460f5cc600d9661a28f7239513",
+    "frontend/src": "76cc4bdfce106e3cdbf4df795009b3c9a01d9bee",
+    "qa/tests/non-functional/accessibility/pending_playwright_cases.py": "7eec9194424f3aea725d07ab9af275eb450956fe"
   },
-  "note": "Tres ejecuciones secuenciales del mismo conjunto de ocho casos; el fingerprint debe coincidir para comparar builds futuros.",
+  "note": "Solo estos IDs y corridas con la misma versión y entorno forman el denominador; no representa todas las suites.",
   "runs": [
     {
-      "run_id": "local-phase1-integration",
-      "results_path": "qa/artifacts/pending-playwright-integration-final/results.json",
+      "run_id": "phase3-stability-1",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run1/results.json",
+      "sha256": "b214dac4d25e95e5aed528a3b72784828fe48719b9b5a97567032e193b42d69c",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
-        "TC-NF-ACC-004": "f",
+        "TC-F-026": "p",
+        "TC-NF-ACC-001": "p",
+        "TC-NF-ACC-002": "p",
+        "TC-NF-ACC-004": "p",
         "TC-NF-ACC-005": "p",
-        "TC-NF-ACC-008": "f",
-        "TC-NF-ACC-009": "f",
+        "TC-NF-ACC-006": "p",
+        "TC-NF-ACC-007": "p",
+        "TC-NF-ACC-008": "p",
+        "TC-NF-ACC-009": "p",
+        "TC-NF-ACC-010": "p",
         "TC-NF-ACC-012": "p",
-        "TC-NF-ACC-013": "p"
-      }
+        "TC-NF-ACC-013": "p",
+        "TC-NF-ACC-015": "p"
+      },
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
+      "retry_count": 0,
+      "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     },
     {
-      "run_id": "local-phase1-flaky-2",
-      "results_path": "qa/artifacts/pending-playwright-flaky-2/results.json",
+      "run_id": "phase3-stability-2",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run2/results.json",
+      "sha256": "57589ca8e9898618a1253a3973f4af3cb6a989c925111da2275915957d7b4f17",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
-        "TC-NF-ACC-004": "f",
+        "TC-F-026": "p",
+        "TC-NF-ACC-001": "p",
+        "TC-NF-ACC-002": "p",
+        "TC-NF-ACC-004": "p",
         "TC-NF-ACC-005": "p",
-        "TC-NF-ACC-008": "f",
-        "TC-NF-ACC-009": "f",
+        "TC-NF-ACC-006": "p",
+        "TC-NF-ACC-007": "p",
+        "TC-NF-ACC-008": "p",
+        "TC-NF-ACC-009": "p",
+        "TC-NF-ACC-010": "p",
         "TC-NF-ACC-012": "p",
-        "TC-NF-ACC-013": "p"
-      }
+        "TC-NF-ACC-013": "p",
+        "TC-NF-ACC-015": "p"
+      },
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
+      "retry_count": 0,
+      "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     },
     {
-      "run_id": "local-phase1-flaky-3",
-      "results_path": "qa/artifacts/pending-playwright-flaky-3/results.json",
+      "run_id": "phase3-stability-3",
+      "results_path": "qa/docs/fase-3/evidencia-estabilidad-a5db5e2/run3/results.json",
+      "sha256": "1870a27adf00f08cfe1eeb2f4901671063e186549d02e397cf727c57db3bec90",
       "statuses": {
         "TC-F-006": "p",
         "TC-F-011": "p",
-        "TC-NF-ACC-004": "f",
+        "TC-F-026": "p",
+        "TC-NF-ACC-001": "p",
+        "TC-NF-ACC-002": "p",
+        "TC-NF-ACC-004": "p",
         "TC-NF-ACC-005": "p",
-        "TC-NF-ACC-008": "f",
-        "TC-NF-ACC-009": "f",
+        "TC-NF-ACC-006": "p",
+        "TC-NF-ACC-007": "p",
+        "TC-NF-ACC-008": "p",
+        "TC-NF-ACC-009": "p",
+        "TC-NF-ACC-010": "p",
         "TC-NF-ACC-012": "p",
-        "TC-NF-ACC-013": "p"
-      }
+        "TC-NF-ACC-013": "p",
+        "TC-NF-ACC-015": "p"
+      },
+      "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+      "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
+      "retry_count": 0,
+      "retry_policy": "El runner ejecuta cada ID una vez, sin reintentos."
     }
-  ]
+  ],
+  "control": {
+    "commit": "ca22a646110a530e94f858652913dd86c4927bcd",
+    "environment": "QA local aislado dmqa-phase2; Jenkins Python 3.13.5, Playwright 1.58.0, Chromium 145.0.7632.6; proxy host.docker.internal:4202; frontend tree a5db5e2; backend/SQL preservados; 15 IDs; sin reintentos.",
+    "repeat_count": 3,
+    "case_count_per_run": 15,
+    "retry_policy": "Sin reintentos configurados; retries por corrida: 0.",
+    "comparison_rule": "Comparar solo estas corridas con el mismo fingerprint y entorno. Cambios posteriores invalidan el estimado."
+  },
+  "result": {
+    "cases_repeated": 15,
+    "cases_flaky": 0,
+    "flaky_rate_pct": 0.0,
+    "interpretation": "0/15 en 3 repeticiones controladas; no extrapolar a otras suites o versiones."
+  }
 }

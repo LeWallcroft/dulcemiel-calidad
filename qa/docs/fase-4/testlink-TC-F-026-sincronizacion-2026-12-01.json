@@ -1,0 +1,34 @@
+{
+  "observed_date": "2026-12-01",
+  "project": "Dulce Miel",
+  "plan": "Plan de pruebas - Dulce Miel",
+  "build": "GitHub-Actions-13-1-a683a13",
+  "test_case": {
+    "functional_id": "TC-F-026",
+    "testlink_external_id": "DM-50",
+    "testlink_internal_id": 238,
+    "version": 1,
+    "workflow_status": "Final",
+    "execution_status": "Passed",
+    "execution_id": 184,
+    "execution_run_mode": "Manual (TestLink record)",
+    "evidence_origin": "Automated Playwright result from GitHub Actions run 46759584485; this entry does not claim a new manual rerun.",
+    "evidence_file": "qa/docs/fase-4/evidencia-ci-46759584485/current-run-ci.json",
+    "ci_run_url": "https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46759584485"
+  },
+  "plan_metrics_observed_in_testlink": {
+    "verification": "Reports and Metrics > General Test Plan Metrics",
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "blocked": 0,
+    "not_run": 0,
+    "completion_percent": 100.0,
+    "pass_percent": 100.0
+  },
+  "reconciliation": {
+    "previous_api_publication": "49 cases published before TC-F-026 plan association",
+    "follow_up": "TC-F-026 was added through Test Plan > Add/Remove Test Cases and marked Passed in the existing CI build using its verified CI evidence.",
+    "evidence_limits": "TestLink UI screenshot was captured in the Codex review session; this JSON records the visible metric and execution details. The original API publication artifact remains historical and unchanged."
+  }
+}

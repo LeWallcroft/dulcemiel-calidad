@@ -1,0 +1,10 @@
+{
+  "case_id": "TC-NF-COM-001",
+  "tool": "Playwright",
+  "status": "p",
+  "tests_total": 1,
+  "tests_passed": 1,
+  "tests_failed": 0,
+  "detail": "Prueba de compatibilidad ejecutada; código de salida 0.",
+  "evidence": "compatibility/playwright.log"
+}

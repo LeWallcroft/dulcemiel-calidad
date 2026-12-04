@@ -1,0 +1,957 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-01T18:47:43+00:00",
+  "cut_commit": "adc0a792cdfb643ee0229642e949444478be6185",
+  "scope": [
+    "qa/metrics/*.json",
+    "qa/docs/fase-2/evidencia-ci-remediacion-run-46596559575/dulce-miel-quality-12-1/qa/testlink/results/current-run.json",
+    "qa/docs/fase-2/evidencia-ci-remediacion-run-46596559575/dulce-miel-quality-12-1/qa/metrics/reports/46596559575/quality-summary.json",
+    "qa/testlink/results/case-id-map.json"
+  ],
+  "rules": [
+    "No null/blank/NA is interpreted as zero.",
+    "Zero values are classified by their metric definition and evidence.",
+    "Historical CI snapshot values remain tied to their original run."
+  ],
+  "summary": {
+    "zero": 93,
+    "null": 32,
+    "blank": 48,
+    "na": 0
+  },
+  "interpretation_guide": {
+    "zero": [
+      "In quality-summary.json, zeros for failed, blocked, skipped, fail rate, missing-status cases, test errors, retries, K6 request errors, or new findings are measured counts/rates for that run and their stated denominator only.",
+      "The stability-baseline files record zero retries and zero flaky cases in their controlled sample; the 0.0% rate is 0/15 across three comparable runs, not a universal rate.",
+      "automation-classification.json records zero automation gaps under its documented classification; this is not a test pass rate.",
+      "defect-register.json records zero confirmed defects linked to automated failures in its reconciled run; it is distinct from the 14 historical defects now marked verified_closed.",
+      "The build-12 summary's triaged_confirmed_open_total=2 is preserved as the historical CI-time snapshot. It predates the manual retest and is not the current register status.",
+      "Owner for measured zero values: QA/metrics maintainer. There is no missing-data unblock condition: retain the value only for its stated run and denominator; replace it with a new measurement when the comparable run changes."
+    ],
+    "null": [
+      "release-observation.json and defect_leakage fields: no production release, observation window, incident source, or valid denominator; leakage is blocked, not zero.",
+      "quality-summary flaky_tests fields: the build-12 fingerprint did not match, so those values are not comparable; use only the separately scoped three-run stability baseline for its 15 IDs.",
+      "defect-register first_observed_on fields: historical first-observation dates were not recorded. Owner: defect-register custodian. Unblock only with a traceable original issue/run; otherwise preserve unknown.",
+      "spotbugs-baseline cwe: no CWE mapping was assigned to that analyzer pattern; it is not a count. Owner: static-analysis triage. Add a CWE only when a finding is validated and mapped.",
+      "quality-summary suite note fields: optional narrative note absent; execution status and counts remain populated. Owner: report maintainer. Populate only when there is a relevant explanation.",
+      "quality-summary testlink.publication_report_file: publication was skipped and no report file exists. Owner: QA automation. Historical build-12 state: no report was created. A separate later dry-run is archived; actual publication still requires an authorized TestLink session.",
+      "For any non-comparable stability null, owner is QA. Unblock by repeating a fixed sample with the same application/test fingerprint and environment."
+    ],
+    "blank": [
+      "case-id-map testcaseexternalid: 48 of 50 entries are empty strings. Internal testcaseid values exist; external identity is a metadata gap, while the publisher dry-run uses internal IDs and passes. Owner: TestLink/QA case custodian. Clear this metadata gap by verifying each exact external ID in TestLink; this is not a dry-run blocker."
+    ],
+    "na": "No literal NA/N/A/N/D/NULL sentinel strings were found in the enumerated JSON files. This statement is limited to the declared scope."
+  },
+  "files": [
+    {
+      "file": "qa/metrics/automation-classification.json",
+      "sentinels": [
+        {
+          "pointer": "/counts/automation_gap",
+          "type": "zero",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/defect-register.json",
+      "sentinels": [
+        {
+          "pointer": "/defects/0/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/1/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/2/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/3/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/4/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/5/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/6/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/7/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/11/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defects/13/first_observed_on",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/last_reconciled_run/confirmed_defects_linked_to_automated_failures",
+          "type": "zero",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/release-observation.json",
+      "sentinels": [
+        {
+          "pointer": "/release_version",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/release_commit",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/release_date",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/observation_window",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/incident_source",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/pre_release_defect_ids",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/post_release_defect_ids",
+          "type": "null",
+          "value": null
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/spotbugs-baseline.json",
+      "sentinels": [
+        {
+          "pointer": "/findings/8/cwe",
+          "type": "null",
+          "value": null
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/stability-baseline-historical-2026-11-13.json",
+      "sentinels": [
+        {
+          "pointer": "/runs/0/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/1/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/2/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/cases_flaky",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/flaky_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/stability-baseline-pre-phase3-2026-12-01.json",
+      "sentinels": [
+        {
+          "pointer": "/runs/0/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/1/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/2/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/cases_flaky",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/flaky_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "file": "qa/metrics/stability-baseline.json",
+      "sentinels": [
+        {
+          "pointer": "/runs/0/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/1/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/runs/2/retry_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/cases_flaky",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/result/flaky_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "file": "qa/docs/fase-2/evidencia-ci-remediacion-run-46596559575/dulce-miel-quality-12-1/qa/metrics/reports/46596559575/quality-summary.json",
+      "sentinels": [
+        {
+          "pointer": "/summary/automated_linked_cases/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/summary/automated_linked_cases/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/summary/counts_not_in_denominator/no_status",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/0/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/0/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/0/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/0/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/1/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/1/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/1/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/1/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/2/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/2/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/2/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/2/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/3/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/3/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/3/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/3/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/4/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/4/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/4/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/4/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/5/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/5/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/5/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/5/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/6/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/6/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/6/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/6/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/7/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/7/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/7/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/7/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/8/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/8/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/8/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/8/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/8/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/suites/9/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/9/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/9/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/9/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/9/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/suites/10/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/10/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/10/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/10/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/10/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/suites/11/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/11/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/11/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/11/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/11/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/suites/12/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/12/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/12/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/12/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/12/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/suites/13/counts/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/13/counts/blocked",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/13/counts/skipped",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/suites/13/counts/fail_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/suites/13/note",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/static_analysis/typescript/finding_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/static_analysis/typescript/new_finding_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/static_analysis/new_finding_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/defects/confirmed_count",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/defects/rate_per_100_executed_cases",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/defects/candidate_failed_cases",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/defect_leakage/rate_pct",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defect_leakage/pre_release_confirmed",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defect_leakage/post_release_confirmed",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/defect_leakage/denominator",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/flaky_tests/rate_pct",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/flaky_tests/cases_repeated",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/flaky_tests/cases_flaky",
+          "type": "null",
+          "value": null
+        },
+        {
+          "pointer": "/flaky_tests/historical_controlled_baseline/cases_flaky",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/flaky_tests/historical_controlled_baseline/rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/automation/automation_classification/automation_gap",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/automation/linked_result_cases/failed",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/automation/linked_result_cases/other_status",
+          "type": "zero",
+          "value": 0
+        },
+        {
+          "pointer": "/k6/0/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/k6/1/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/k6/2/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/k6/3/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/k6/4/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/k6/5/request_error_rate_pct",
+          "type": "zero",
+          "value": 0.0
+        },
+        {
+          "pointer": "/testlink/publication_report_file",
+          "type": "null",
+          "value": null
+        }
+      ]
+    },
+    {
+      "file": "qa/testlink/results/case-id-map.json",
+      "sentinels": [
+        {
+          "pointer": "/cases/1/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/2/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/3/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/4/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/5/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/6/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/7/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/8/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/9/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/10/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/11/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/12/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/13/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/14/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/15/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/16/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/17/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/18/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/19/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/20/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/21/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/22/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/23/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/24/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/25/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/26/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/27/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/28/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/29/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/30/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/31/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/32/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/33/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/34/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/35/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/36/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/37/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/38/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/39/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/40/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/41/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/42/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/43/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/44/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/45/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/46/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/47/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        },
+        {
+          "pointer": "/cases/48/testcaseexternalid",
+          "type": "blank",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

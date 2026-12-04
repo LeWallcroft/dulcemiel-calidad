@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "tool": "OWASP ZAP",
+  "tool_version": "2.17.0",
+  "scan_mode": "unauthenticated passive baseline; active scan not run",
+  "target": "http://127.0.0.1:4202/",
+  "environment": "local QA, compose project dmqa-phase2",
+  "application_candidate_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+  "run_at_utc": "2026-12-01T18:43:27Z",
+  "spider_urls_found": 41,
+  "reported_endpoints": 11,
+  "scanner_log": {
+    "errors": 1,
+    "warnings": 2
+  },
+  "alert_counts": {
+    "high": 1,
+    "medium": 4,
+    "low": 3,
+    "informational": 2,
+    "total": 10
+  },
+  "alerts": [
+    {"risk": "high", "confidence": "medium", "name": "Librería JS Vulnerable", "location": "/vendor.js", "component": "@angular/core 17.3.12", "cves": ["CVE-2026-52725", "CVE-2026-50557", "CVE-2026-32635", "CVE-2026-88057", "CVE-2026-27970", "CVE-2026-54267"], "triage": "needs_review"},
+    {"risk": "medium", "name": "CSP: Failure to Define Directive with No Fallback", "triage": "needs_review"},
+    {"risk": "medium", "name": "Cabecera Content Security Policy (CSP) no configurada", "triage": "needs_review"},
+    {"risk": "medium", "name": "Configuración Incorrecta Cross-Domain", "triage": "needs_review"},
+    {"risk": "medium", "name": "Falta de cabecera Anti-Clickjacking", "triage": "needs_review"},
+    {"risk": "low", "name": "Divulgación de versión en Server", "triage": "needs_review"},
+    {"risk": "low", "name": "Divulgación mediante X-Powered-By", "triage": "needs_review"},
+    {"risk": "low", "name": "Falta encabezado X-Content-Type-Options", "triage": "needs_review"},
+    {"risk": "informational", "name": "Aplicación Web Moderna", "triage": "informational"},
+    {"risk": "informational", "name": "Divulgación de información - Comentarios sospechosos", "triage": "needs_review"}
+  ],
+  "limits": [
+    "Una sola raíz del host local, sin autenticación; no cubre rutas detrás de login ni API directamente.",
+    "Los riesgos listados son alertas del escáner, no defectos de seguridad confirmados.",
+    "El entorno es QA local; no se extrapola a Azure ni a producción.",
+    "No es una prueba de penetración ni una prueba activa."
+  ],
+  "evidence": "zap-baseline-2026-12-01.html"
+}

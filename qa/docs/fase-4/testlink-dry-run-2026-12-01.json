@@ -1,0 +1,15 @@
+{
+  "recorded_at_local": "2026-12-01",
+  "command": "python qa/testlink/publish_results.py --results qa/docs/fase-4/testlink-results-a5db5e2-2026-12-01.json",
+  "mode": "dry-run (default; --publish not passed)",
+  "result": "passed",
+  "case_map_count": 50,
+  "registered_internal_ids": 50,
+  "pending_internal_ids": 0,
+  "passed": 50,
+  "failed": 0,
+  "published_to_testlink": false,
+  "publication_reason": "No TESTLINK_URL / TESTLINK_DEVKEY configured in this environment; no write request sent.",
+  "external_id_metadata_gap": 48,
+  "note": "Publisher dry-run validates existing numeric internal TestLink IDs; empty external IDs do not block this dry-run."
+}

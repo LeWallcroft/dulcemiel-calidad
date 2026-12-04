@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-01T01:07:06.5901824-05:00",
+  "application_candidate_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
+  "documentation_checkout_head": "9ed86726dee6861af0d8b67f570c5ba6ace9e165",
+  "frontend_git_tree_candidate": "ff7667d0a7a02422e5a0ef8902893e321b1bdf0d",
+  "frontend_git_tree_checkout": "ff7667d0a7a02422e5a0ef8902893e321b1bdf0d",
+  "compose_project": "dmqa-phase2",
+  "frontend_container_created_utc": "2026-12-01T05:56:40.910998215Z",
+  "backend_container_created_utc": "2026-11-30T16:40:44.912808526Z",
+  "sql_container_created_utc": "2026-11-30T16:40:28.783128305Z",
+  "http_url": "http://127.0.0.1:4202/",
+  "http_status": 200,
+  "method": "Rebuilt and recreated only the frontend service from the checkout; backend and SQL containers/data were preserved.",
+  "limitations": [
+    "A first request during Angular compilation returned HTTP 502; after startup completed the service returned HTTP 200.",
+    "No Narrator spoken-output retest is represented by this deployment evidence.",
+    "The container image has no embedded git revision label; candidate/source equivalence is verified by matching frontend Git tree hashes."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "evidence_kind": "supplemental ZAP GUI report",
+  "tool": "OWASP ZAP",
+  "tool_version": "2.17.0",
+  "report_generated_at_local": "2026-12-01T23:41:41",
+  "source_file": "2026-12-01-ZAP-Report-.html",
+  "source_sha256": "0160E362EE34C442DBAF41EE7DA383B5556366E218DF06A01A9B5F464989BC22",
+  "archived_redacted_sha256": "BE2DD1C48460BAD18120F1005773236E9D8FBCB1A255DFE648095360FEAB1D5A",
+  "redaction": {
+    "field": "X-Goog-Api-Key request header value",
+    "occurrences": 3,
+    "reason": "The supplied HTML contains an API-key-like value in requests to an external Google host. Values are omitted from the repository copy; the supplied original remains unchanged at its source path. Review restrictions in the provider console before sharing the raw report."
+  },
+  "report_title": "ZAP por Informe de Escaneo Checkmarx",
+  "included_sites": [
+    "https://clientservices.googleapis.com",
+    "https://content-autofill.googleapis.com",
+    "http://127.0.0.1:4202"
+  ],
+  "scope_parameters": {
+    "contexts": "none selected; all contexts included by default",
+    "risk_levels": ["high", "medium", "low", "informational"],
+    "confidence_levels": ["user confirmed", "high", "medium", "low"],
+    "false_positives_excluded": true
+  },
+  "alert_records_by_risk_all_included_sites": {
+    "high": 1,
+    "medium": 3,
+    "low": 4,
+    "informational": 7,
+    "total": 15
+  },
+  "alert_records_by_site_and_risk": {
+    "http://127.0.0.1:4202": {
+      "high": 1,
+      "medium": 3,
+      "low": 3,
+      "informational": 5,
+      "total": 12
+    },
+    "https://content-autofill.googleapis.com": {
+      "high": 0,
+      "medium": 0,
+      "low": 1,
+      "informational": 2,
+      "total": 3
+    },
+    "https://clientservices.googleapis.com": {
+      "alerts_reported": 0
+    }
+  },
+  "not_comparable_with_baseline": {
+    "reason": "The GUI report includes Google origins in addition to the project QA origin and does not report the application commit, scan mode, authentication state, or scan configuration needed to establish a like-for-like run.",
+    "baseline_reference": "../zap-baseline-2026-12-01.yaml and ../evidencia-zap-2026-12-01/zap-baseline-2026-12-01.html"
+  },
+  "limits": [
+    "This report is supplementary; it does not replace the scoped QA passive baseline.",
+    "The report lists all contexts by default, and includes two external Google origins; findings from those origins are excluded from project-quality claims.",
+    "The report contains no application SHA, explicit scan mode, authentication state, run configuration, or execution log; do not claim the same candidate or compare alert counts as a trend.",
+    "Risk-level records are scanner alerts, not automatically confirmed product defects.",
+    "No active scan, penetration test, production scan, or remediation verification is established by this report.",
+    "Repeated alert instances across URLs are not unique defects and must not be summed as defect counts."
+  ]
+}

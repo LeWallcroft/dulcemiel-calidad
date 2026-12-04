@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import com.dulcemiel.backend.model.AuthUser;
+import com.dulcemiel.backend.service.JwtService;
+import com.dulcemiel.backend.service.ResponseService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/auth&quot;)
+public class AuthController {
+    private final JdbcTemplate jdbc;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwt;
+    private final ResponseService responses;
+
+<span class="fc" id="L23">    public AuthController(JdbcTemplate jdbc, PasswordEncoder passwordEncoder, JwtService jwt, ResponseService responses) {</span>
+<span class="fc" id="L24">        this.jdbc = jdbc;</span>
+<span class="fc" id="L25">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L26">        this.jwt = jwt;</span>
+<span class="fc" id="L27">        this.responses = responses;</span>
+<span class="fc" id="L28">    }</span>
+
+    @PostMapping(&quot;/register&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; register(@RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L32">        String nombre = text(body.get(&quot;nombre&quot;));</span>
+<span class="fc" id="L33">        String email = text(body.get(&quot;email&quot;));</span>
+<span class="fc" id="L34">        String password = text(body.get(&quot;password&quot;));</span>
+<span class="fc" id="L35">        String passwordConfirm = text(body.get(&quot;passwordConfirm&quot;));</span>
+<span class="pc bpc" id="L36" title="4 of 8 branches missed.">        if (blank(nombre) || blank(email) || blank(password) || blank(passwordConfirm)) {</span>
+<span class="nc" id="L37">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Por favor completa todos los campos&quot;);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (!password.equals(passwordConfirm)) {</span>
+<span class="fc" id="L40">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Las contraseñas no coinciden&quot;);</span>
+        }
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        if (!jdbc.queryForList(&quot;SELECT email FROM usuarios WHERE email = ?&quot;, email).isEmpty()) {</span>
+<span class="nc" id="L43">            return responses.error(HttpStatus.BAD_REQUEST, &quot;El email ya está registrado&quot;);</span>
+        }
+<span class="fc" id="L45">        Integer id = jdbc.queryForObject(</span>
+                &quot;INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?); SELECT CAST(SCOPE_IDENTITY() AS INT)&quot;,
+<span class="fc" id="L47">                Integer.class, nombre, email, passwordEncoder.encode(password), &quot;usuario&quot;);</span>
+<span class="fc" id="L48">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Usuario registrado exitosamente&quot;, &quot;userId&quot;, id);</span>
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; login(@RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L53">        String email = text(body.get(&quot;email&quot;));</span>
+<span class="fc" id="L54">        String password = text(body.get(&quot;password&quot;));</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">        if (blank(email) || blank(password)) {</span>
+<span class="nc" id="L56">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Por favor proporciona email y contraseña&quot;);</span>
+        }
+<span class="fc" id="L58">        List&lt;Map&lt;String, Object&gt;&gt; users = jdbc.queryForList(&quot;SELECT * FROM usuarios WHERE email = ?&quot;, email);</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">        if (users.isEmpty() || !passwordEncoder.matches(password, text(users.get(0).get(&quot;password&quot;)))) {</span>
+<span class="nc" id="L60">            return responses.error(HttpStatus.UNAUTHORIZED, &quot;Email o contraseña incorrectos&quot;);</span>
+        }
+<span class="fc" id="L62">        Map&lt;String, Object&gt; user = users.get(0);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (!&quot;activo&quot;.equals(text(user.get(&quot;estado&quot;)))) {</span>
+<span class="nc" id="L64">            return responses.error(HttpStatus.FORBIDDEN, &quot;Usuario inactivo&quot;);</span>
+        }
+<span class="fc" id="L66">        Integer id = number(user.get(&quot;id&quot;)).intValue();</span>
+<span class="fc" id="L67">        String role = text(user.get(&quot;rol&quot;));</span>
+<span class="fc" id="L68">        return responses.ok(</span>
+<span class="fc" id="L69">                &quot;success&quot;, true,</span>
+                &quot;message&quot;, &quot;Login exitoso&quot;,
+<span class="fc" id="L71">                &quot;token&quot;, jwt.generateToken(id, text(user.get(&quot;email&quot;)), role),</span>
+<span class="fc" id="L72">                &quot;usuario&quot;, responses.body(&quot;id&quot;, id, &quot;nombre&quot;, user.get(&quot;nombre&quot;), &quot;email&quot;, user.get(&quot;email&quot;), &quot;rol&quot;, role)</span>
+        );
+    }
+
+    @GetMapping(&quot;/perfil&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; profile(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="nc" id="L78">        AuthUser auth = requireAuth(authorization);</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (auth == null) return responses.error(HttpStatus.UNAUTHORIZED, &quot;Token no proporcionado&quot;);</span>
+<span class="nc" id="L80">        List&lt;Map&lt;String, Object&gt;&gt; users = jdbc.queryForList(</span>
+<span class="nc" id="L81">                &quot;SELECT id, nombre, email, rol, estado, fecha_creacion FROM usuarios WHERE id = ?&quot;, auth.userId());</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (users.isEmpty()) return responses.error(HttpStatus.NOT_FOUND, &quot;Usuario no encontrado&quot;);</span>
+<span class="nc" id="L83">        return responses.ok(&quot;success&quot;, true, &quot;usuario&quot;, users.get(0));</span>
+    }
+
+    @GetMapping(&quot;/usuarios&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; users(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="nc" id="L88">        AuthUser auth = requireAdmin(authorization);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (auth == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L90">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, jdbc.queryForList(</span>
+                &quot;SELECT id, nombre, email, rol, estado, fecha_creacion FROM usuarios ORDER BY fecha_creacion DESC&quot;));
+    }
+
+    @PostMapping(&quot;/empleados&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; createEmployee(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                                       @RequestBody Map&lt;String, Object&gt; body) {
+<span class="nc" id="L97">        AuthUser auth = requireOwnerAdmin(authorization);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">        if (auth == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Solo el administrador principal puede realizar esta accion&quot;);</span>
+<span class="nc" id="L99">        String nombre = text(body.get(&quot;nombre&quot;));</span>
+<span class="nc" id="L100">        String email = text(body.get(&quot;email&quot;));</span>
+<span class="nc" id="L101">        String password = text(body.get(&quot;password&quot;));</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        String rol = blank(text(body.get(&quot;rol&quot;))) ? &quot;empleado&quot; : text(body.get(&quot;rol&quot;));</span>
+<span class="nc bnc" id="L103" title="All 6 branches missed.">        if (blank(nombre) || blank(email) || blank(password)) {</span>
+<span class="nc" id="L104">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Nombre, email y contrasena son requeridos&quot;);</span>
+        }
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (!List.of(&quot;empleado&quot;, &quot;admin&quot;).contains(rol)) {</span>
+<span class="nc" id="L107">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Rol administrativo invalido&quot;);</span>
+        }
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (!jdbc.queryForList(&quot;SELECT id FROM usuarios WHERE email = ?&quot;, email).isEmpty()) {</span>
+<span class="nc" id="L110">            return responses.error(HttpStatus.BAD_REQUEST, &quot;El email ya esta registrado&quot;);</span>
+        }
+<span class="nc" id="L112">        Integer id = jdbc.queryForObject(</span>
+                &quot;INSERT INTO usuarios (nombre, email, password, rol) VALUES (?, ?, ?, ?); SELECT CAST(SCOPE_IDENTITY() AS INT)&quot;,
+<span class="nc" id="L114">                Integer.class, nombre, email, passwordEncoder.encode(password), rol);</span>
+<span class="nc" id="L115">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Empleado registrado exitosamente&quot;, &quot;userId&quot;, id);</span>
+    }
+
+    @PutMapping(&quot;/usuarios/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; updateUser(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                                   @PathVariable Integer id,
+                                                   @RequestBody Map&lt;String, Object&gt; body) {
+<span class="nc" id="L122">        AuthUser auth = requireOwnerAdmin(authorization);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">        if (auth == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Solo el administrador principal puede realizar esta accion&quot;);</span>
+<span class="nc" id="L124">        String nombre = text(body.get(&quot;nombre&quot;));</span>
+<span class="nc" id="L125">        String email = text(body.get(&quot;email&quot;));</span>
+<span class="nc" id="L126">        String rol = text(body.get(&quot;rol&quot;));</span>
+<span class="nc" id="L127">        String estado = text(body.get(&quot;estado&quot;));</span>
+<span class="nc bnc" id="L128" title="All 8 branches missed.">        if (blank(nombre) || blank(email) || !List.of(&quot;admin&quot;, &quot;empleado&quot;, &quot;usuario&quot;).contains(rol) || !List.of(&quot;activo&quot;, &quot;inactivo&quot;).contains(estado)) {</span>
+<span class="nc" id="L129">            return responses.error(HttpStatus.BAD_REQUEST, &quot;Datos de usuario invalidos&quot;);</span>
+        }
+<span class="nc" id="L131">        int rows = jdbc.update(&quot;UPDATE usuarios SET nombre = ?, email = ?, rol = ?, estado = ? WHERE id = ?&quot;, nombre, email, rol, estado, id);</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Usuario no encontrado&quot;);</span>
+<span class="nc" id="L133">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Usuario actualizado&quot;);</span>
+    }
+
+    private AuthUser requireAuth(String authorization) {
+<span class="nc" id="L137">        return jwt.parse(authorization);</span>
+    }
+
+    private AuthUser requireAdmin(String authorization) {
+<span class="nc" id="L141">        AuthUser auth = jwt.parse(authorization);</span>
+<span class="nc bnc" id="L142" title="All 4 branches missed.">        return auth != null &amp;&amp; auth.canAdmin() ? auth : null;</span>
+    }
+
+    private AuthUser requireOwnerAdmin(String authorization) {
+<span class="nc" id="L146">        AuthUser auth = jwt.parse(authorization);</span>
+<span class="nc bnc" id="L147" title="All 4 branches missed.">        return auth != null &amp;&amp; auth.isOwnerAdmin() ? auth : null;</span>
+    }
+
+    private static String text(Object value) {
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        return value == null ? &quot;&quot; : String.valueOf(value);</span>
+    }
+
+    private static boolean blank(String value) {
+<span class="pc bpc" id="L155" title="2 of 4 branches missed.">        return value == null || value.trim().isEmpty();</span>
+    }
+
+    private static Number number(Object value) {
+<span class="fc" id="L159">        return (Number) value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

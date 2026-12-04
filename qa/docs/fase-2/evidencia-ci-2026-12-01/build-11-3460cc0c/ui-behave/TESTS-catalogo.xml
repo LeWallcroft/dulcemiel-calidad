@@ -1,0 +1,38 @@
+<testsuite name="catalogo.Consulta pública del catálogo" tests="3" errors="0" failures="0" skipped="0" time="2.358935" timestamp="2026-12-01T05:04:48.064862" hostname="e1bedaa563cd"><testcase classname="catalogo.Consulta pública del catálogo" name="TC-F-005 / CA05 - mostrar datos esenciales del producto publicado" status="passed" time="0.833644"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-005 @CA05 @HU03
+  Scenario: TC-F-005 / CA05 - mostrar datos esenciales del producto publicado
+    Given que el visitante abre el catálogo ... passed in 0.792s
+    Then encuentra el producto sintético con nombre precio y disponibilidad ... passed in 0.041s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="catalogo.Consulta pública del catálogo" name="TC-F-007 / CA07 - mostrar detalle de un producto existente" status="passed" time="0.870544"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-007 @CA07 @HU04
+  Scenario: TC-F-007 / CA07 - mostrar detalle de un producto existente
+    Given que el visitante abre el catálogo ... passed in 0.701s
+    When abre el detalle del producto sintético ... passed in 0.166s
+    Then ve su descripción precio stock y categoría ... passed in 0.003s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="catalogo.Consulta pública del catálogo" name="TC-F-008 / CA08 - informar producto inexistente" status="passed" time="0.654747"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-008 @CA08 @HU04
+  Scenario: TC-F-008 / CA08 - informar producto inexistente
+    Given que el visitante abre un detalle inexistente ... passed in 0.567s
+    Then encuentra un mensaje comprensible y un enlace de regreso ... passed in 0.088s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>
