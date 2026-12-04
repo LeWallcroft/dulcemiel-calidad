@@ -1,50 +1,68 @@
-name: Dulce Miel - SonarQube del candidato
+name: SonarQube - baseline sin corregir
 
 on:
   workflow_dispatch:
     inputs:
       candidate_sha:
-        description: SHA exacto del candidato ya aprobado por el workflow de calidad
+        description: SHA del código base sin corregir (usar a683a13a6f0a225d099a6ccef86181f768909610)
         required: true
         type: string
+        default: a683a13a6f0a225d099a6ccef86181f768909610
       quality_run_id:
-        description: ID de la corrida de calidad del mismo SHA
+        description: Run de calidad correspondiente al mismo SHA (46759584485)
         required: true
         type: string
+        default: '46759584485'
+      sonar_project_key:
+        description: Clave del proyecto SonarQube creado para repo legacy
+        required: true
+        type: string
+        default: DM-Repo-Legacy
 
 permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: sonar-legacy-${{ inputs.candidate_sha }}
+  cancel-in-progress: false
+
 jobs:
   sonar:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # El runner del equipo puede alcanzar la instancia local en localhost:9000.
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 45
     env:
       SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha }}
       QUALITY_RUN_ID: ${{ inputs.quality_run_id }}
+      SONAR_PROJECT_KEY: ${{ inputs.sonar_project_key }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout exact legacy candidate
+        uses: actions/checkout@v4
         with:
           ref: ${{ inputs.candidate_sha }}
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Validar destino SonarQube y credenciales
-        shell: bash
+      - name: Validate baseline identity and Sonar settings
+        shell: pwsh
         run: |
-          if [[ -z "$SONAR_HOST_URL" || -z "$SONAR_TOKEN" ]]; then
-            echo 'Configurar variable SONAR_HOST_URL y secreto SONAR_TOKEN en este repositorio.' >&2
-            exit 1
-          fi
-          if [[ "$SONAR_HOST_URL" =~ ^https?://(localhost|127\.0\.0\.1)(:|/) ]]; then
-            echo 'Un runner alojado por GitHub no puede alcanzar el SonarQube del equipo mediante localhost.' >&2
-            exit 1
-          fi
-          curl --fail --silent --show-error --connect-timeout 10 "$SONAR_HOST_URL/api/system/status" >/dev/null
+          if ($env:CANDIDATE_SHA -ne 'a683a13a6f0a225d099a6ccef86181f768909610') {
+            throw 'Este workflow está reservado al baseline legacy a683a13; no usarlo para código corregido.'
+          }
+          if ((git rev-parse HEAD).Trim() -ne $env:CANDIDATE_SHA) { throw 'Checkout SHA mismatch.' }
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_HOST_URL) -or [string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
+            throw 'Configure variable SONAR_HOST_URL y secret SONAR_TOKEN en LeWallcroft/dulcemiel-calidad.'
+          }
+          $status = Invoke-RestMethod -Uri "$($env:SONAR_HOST_URL.TrimEnd('/'))/api/system/status"
+          if ($status.status -ne 'UP') { throw 'La instancia SonarQube no reporta estado UP.' }
+          "Legacy baseline SHA: $env:CANDIDATE_SHA"
+          "Sonar project key: $env:SONAR_PROJECT_KEY"
 
-      - name: Descargar evidencias de la corrida de calidad
+      - name: Download quality-run evidence for same SHA
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.quality_run_id }}
@@ -53,36 +71,37 @@ jobs:
           path: .
           github-token: ${{ github.token }}
 
-      - name: Comprobar SHA y cobertura importable
-        shell: bash
+      - name: Verify CI artifact and JaCoCo report
+        shell: pwsh
         run: |
-          report="qa/metrics/reports/${QUALITY_RUN_ID}/quality-summary.json"
-          test -s "$report"
-          test -s backend/target/site/jacoco/jacoco.xml
-          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
-          actual_sha="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["metadata"]["commit"])' "$report")"
-          if [[ "$actual_sha" != "$CANDIDATE_SHA" ]]; then
-            echo 'La corrida de calidad no corresponde al SHA elegido.' >&2
-            exit 1
-          fi
-          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["metadata"]["build_result"] == "success"' "$report"
-          echo 'La cobertura Java corresponde al candidato. El artefacto actual no contiene lcov.info de Angular.'
+          $report = "qa/metrics/reports/$env:QUALITY_RUN_ID/quality-summary.json"
+          if (!(Test-Path $report)) { throw "Missing quality summary: $report" }
+          if (!(Test-Path 'backend/target/site/jacoco/jacoco.xml')) { throw 'Missing JaCoCo XML.' }
+          $summary = Get-Content $report -Raw | ConvertFrom-Json
+          if ($summary.metadata.commit -ne $env:CANDIDATE_SHA) { throw 'CI artifact SHA differs from legacy baseline.' }
+          if ($summary.metadata.build_result -ne 'success') { throw 'Referenced quality run was not successful.' }
+          'Coverage artifact: backend JaCoCo only; this baseline does not import Angular lcov.'
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Compilar clases Java para análisis
-        run: bash backend/mvnw -B -ntp -f backend/pom.xml -DskipTests package
+      - name: Compile Java classes for analysis
+        shell: pwsh
+        run: ./backend/mvnw.cmd -B -ntp -f backend/pom.xml -DskipTests package
 
-      - name: Analizar backend y frontend
+      - name: Analyze fixed uncorrected baseline
         uses: SonarSource/sonarqube-scan-action@v7
         with:
           args: >-
-            -Dsonar.projectKey=Dulce-Miel
+            -Dsonar.projectKey=${{ inputs.sonar_project_key }}
             -Dsonar.projectVersion=${{ inputs.candidate_sha }}
             -Dsonar.sources=backend/src/main/java,frontend/src
             -Dsonar.java.binaries=backend/target/classes
             -Dsonar.coverage.jacoco.xmlReportPaths=backend/target/site/jacoco/jacoco.xml
             -Dsonar.qualitygate.wait=true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
