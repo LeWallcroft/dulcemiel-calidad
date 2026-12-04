@@ -90,18 +90,33 @@ jobs:
 
       - name: Verify successful QA evidence matches candidate SHA
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           $report = "qa/metrics/reports/$env:QUALITY_RUN_ID/quality-summary.json"
           if (!(Test-Path $report)) { throw "Missing quality summary: $report" }
           $summary = Get-Content $report -Raw | ConvertFrom-Json
-          if ($summary.metadata.commit -ne $env:CANDIDATE_SHA) {
-            throw "QA artifact SHA '$($summary.metadata.commit)' differs from candidate '$env:CANDIDATE_SHA'."
-          }
           if ($summary.metadata.build_result -ne 'success') { throw 'Referenced QA build did not succeed.' }
+          if ($summary.metadata.run_id -ne $env:QUALITY_RUN_ID) { throw 'Quality summary run ID differs from the selected run.' }
+          if ($summary.metadata.run_url -notmatch "/actions/runs/$env:QUALITY_RUN_ID$") { throw 'Quality summary URL does not match the selected run.' }
+
+          # For pull_request events, GITHUB_SHA in quality-summary.json is the
+          # synthetic merge commit. The run API's head_sha is the actual PR commit.
+          $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json' }
+          $runUri = "$($env:GITHUB_API_URL.TrimEnd('/'))/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:QUALITY_RUN_ID"
+          $run = Invoke-RestMethod -Headers $headers -Uri $runUri
+          if ($run.event -ne 'pull_request') { throw 'Referenced quality run must be a pull_request run.' }
+          if ($run.conclusion -ne 'success') { throw 'GitHub Actions reports that the referenced QA run did not succeed.' }
+          if ($run.head_repository.full_name -ne $env:GITHUB_REPOSITORY) { throw 'Referenced run does not originate in this repository.' }
+          if ($run.head_sha -ne $env:CANDIDATE_SHA) {
+            throw "QA run head '$($run.head_sha)' differs from candidate '$env:CANDIDATE_SHA'."
+          }
           if (!(Test-Path 'backend/target/site/jacoco/jacoco.xml')) { throw 'Missing JaCoCo XML in the QA artifact.' }
           if (!(Test-Path 'backend/target/classes')) { throw 'Backend compiled classes are missing.' }
           $lcov = Test-Path 'frontend/coverage/lcov.info'
-          "Verified QA artifact for SHA $env:CANDIDATE_SHA."
+          "Verified QA run head SHA: $($run.head_sha)"
+          "QA artifact merge-preview SHA: $($summary.metadata.commit)"
+          "Verified successful run: $($summary.metadata.run_url)"
           "Angular LCOV available: $lcov"
 
       - name: Configure optional Angular coverage
