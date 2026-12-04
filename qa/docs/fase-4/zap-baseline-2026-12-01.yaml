@@ -1,0 +1,33 @@
+# DAST pasivo acotado a QA local; no ejecutar activeScan.
+env:
+  contexts:
+    - name: dulce-miel-qa
+      urls:
+        - http://127.0.0.1:4202/
+      includePaths:
+        - 'http://127\.0\.0\.1:4202/.*'
+      excludePaths: []
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    continueOnFailure: false
+    progressToStdout: true
+jobs:
+  - type: spider
+    parameters:
+      context: dulce-miel-qa
+      url: http://127.0.0.1:4202/
+      maxDuration: 3
+      maxDepth: 5
+      maxChildren: 20
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: risk-confidence-html
+      reportDir: evidencia-zap-2026-12-01
+      reportFile: zap-baseline-2026-12-01.html
+      reportTitle: 'Dulce Miel QA - ZAP Baseline'
+      reportDescription: 'Spider limitado a QA local y analisis pasivo. Sin active scan.'
+

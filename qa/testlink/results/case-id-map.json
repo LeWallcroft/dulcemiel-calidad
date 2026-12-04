@@ -345,6 +345,14 @@
       "testcaseexternalid": "",
       "version": 1,
       "name": "TC-F-025 - Rechazar contraseñas distintas al registrar usuario"
+    },
+    {
+      "case_id": "TC-F-026",
+      "testcaseid": 238,
+      "testcaseexternalid": "DM-50",
+      "version": 1,
+      "registration_status": "final_associated_to_plan_and_passed",
+      "name": "TC-F-026 - Coordinar pago del pedido por WhatsApp"
     }
   ]
 }

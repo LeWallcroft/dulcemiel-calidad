@@ -1,11 +1,13 @@
 {
   "schema_version": "1.0",
-  "as_of_commit": "39bbd975c3bd9781d01a8754402373d0e90ee981",
-  "source": "qa/testlink/results/case-id-map.json cotejado con definiciones ejecutables/mapeos de qa/tests y qa/testlink/generate_current_run.py",
+  "as_of_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
+  "source": "qa/testlink/results/case-id-map.json cotejado con definiciones ejecutables/mapeos de qa/tests y qa/testlink/generate_current_run.py; requisito WhatsApp y clasificación de brecha agregados el 2026-11-30; matriz y ejecución reconciliadas con GitHub Actions build 11 (2026-12-01)",
   "manual_only_policy": "Solo casos que exigen confirmar salida hablada real con lector de pantalla; pruebas de teclado/navegación restantes permanecen en el alcance automatizable.",
+  "supplemental_classification_date": "2026-12-01",
+  "supplemental_case_note": "TC-F-026 cubre el flujo de pago por WhatsApp en Playwright y unitarias; pendiente la asociación externa TestLink.",
   "counts": {
-    "automated_linked": 36,
-    "automation_gap": 11,
+    "automated_linked": 48,
+    "automation_gap": 0,
     "manual_only": 2
   },
   "cases": [
@@ -208,16 +210,20 @@
     {
       "case_id": "TC-NF-ACC-001",
       "name": "TC-NF-ACC-001 - TC-NF-ACC-001 — Completar registro solo con teclado",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-ACC-002",
       "name": "TC-NF-ACC-002 - TC-NF-ACC-002 — Etiquetar campos y errores de registro",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-ACC-003",
@@ -247,16 +253,20 @@
     {
       "case_id": "TC-NF-ACC-006",
       "name": "TC-NF-ACC-006 - TC-NF-ACC-006 — Recorrer detalle y acciones con teclado",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-ACC-007",
       "name": "TC-NF-ACC-007 - TC-NF-ACC-007 — Operar carrito con teclado",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-ACC-008",
@@ -279,9 +289,11 @@
     {
       "case_id": "TC-NF-ACC-010",
       "name": "TC-NF-ACC-010 - TC-NF-ACC-010 — Completar compra sin bloqueos de teclado",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-ACC-011",
@@ -320,9 +332,11 @@
     {
       "case_id": "TC-NF-ACC-015",
       "name": "TC-NF-ACC-015 - TC-NF-ACC-015 — Mantener navegación y controles consistentes",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py"
+      ],
+      "reason": "Caso Playwright ejecutable y enlazado a TestLink."
     },
     {
       "case_id": "TC-NF-REN-001",
@@ -384,30 +398,42 @@
     {
       "case_id": "TC-F-021",
       "name": "TC-F-021 - TC-F-021 — Rechazar cantidad negativa sin alterar el carrito",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "backend/src/test/java/com/dulcemiel/backend/controller/ApiSqlServerIntegrationTest.java",
+        "qa/testlink/generate_current_run.py#BACKEND_CASES"
+      ],
+      "reason": "Prueba de integración SQL Server ejecutable y mapeada a TestLink."
     },
     {
       "case_id": "TC-F-022",
       "name": "TC-F-022 - TC-F-022 — Rechazar cantidad fraccionaria o fuera de rango",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "backend/src/test/java/com/dulcemiel/backend/controller/ApiSqlServerIntegrationTest.java",
+        "qa/testlink/generate_current_run.py#BACKEND_CASES"
+      ],
+      "reason": "Prueba de integración SQL Server ejecutable y mapeada a TestLink."
     },
     {
       "case_id": "TC-F-023",
       "name": "TC-F-023 - TC-F-023 — Evitar sobreventa en compras concurrentes",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "backend/src/test/java/com/dulcemiel/backend/controller/ApiSqlServerIntegrationTest.java",
+        "qa/testlink/generate_current_run.py#BACKEND_CASES"
+      ],
+      "reason": "Prueba de integración SQL Server ejecutable y mapeada a TestLink."
     },
     {
       "case_id": "TC-F-024",
       "name": "TC-F-024 - TC-F-024 — Rechazar valores numéricos inválidos al crear producto",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "backend/src/test/java/com/dulcemiel/backend/controller/ApiSqlServerIntegrationTest.java",
+        "qa/testlink/generate_current_run.py#BACKEND_CASES"
+      ],
+      "reason": "Prueba de integración SQL Server ejecutable y mapeada a TestLink."
     },
     {
       "case_id": "TC-NF-REN-003",
@@ -439,9 +465,22 @@
     {
       "case_id": "TC-F-025",
       "name": "TC-F-025 - Rechazar contraseñas distintas al registrar usuario",
-      "mode": "automation_gap",
-      "evidence_sources": [],
-      "reason": "Caso del catálogo sin suite automatizada trazada en el código actual."
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "backend/src/test/java/com/dulcemiel/backend/controller/ApiSqlServerIntegrationTest.java",
+        "qa/testlink/generate_current_run.py#BACKEND_CASES"
+      ],
+      "reason": "Prueba de integración SQL Server ejecutable y mapeada a TestLink."
+    },
+    {
+      "case_id": "TC-F-026",
+      "name": "TC-F-026 - Coordinar el pago del pedido por WhatsApp",
+      "mode": "automated_linked",
+      "evidence_sources": [
+        "qa/tests/non-functional/accessibility/pending_playwright_cases.py#case_tc_f_026",
+        "frontend/tests/unit/carrito/checkout.component.spec.ts"
+      ],
+      "reason": "El flujo de pedido→enlace WhatsApp está cubierto por Playwright en QA aislado y pruebas unitarias de URL/privacidad; el ID está en el mapa local, pendiente de obtener un testcaseid real de TestLink."
     }
   ]
 }

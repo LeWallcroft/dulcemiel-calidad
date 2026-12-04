@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PromocionesController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">PromocionesController.java</span></div><h1>PromocionesController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import com.dulcemiel.backend.service.AuthSupport;
+import com.dulcemiel.backend.service.ResponseService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/promociones&quot;)
+public class PromocionesController {
+    private final JdbcTemplate jdbc;
+    private final AuthSupport auth;
+    private final ResponseService responses;
+
+<span class="fc" id="L20">    public PromocionesController(JdbcTemplate jdbc, AuthSupport auth, ResponseService responses) {</span>
+<span class="fc" id="L21">        this.jdbc = jdbc;</span>
+<span class="fc" id="L22">        this.auth = auth;</span>
+<span class="fc" id="L23">        this.responses = responses;</span>
+<span class="fc" id="L24">    }</span>
+
+    @GetMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; list(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization) {
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L29">        return responses.ok(&quot;success&quot;, true, &quot;data&quot;, jdbc.queryForList(</span>
+                &quot;SELECT id, titulo, descripcion, descuento_porcentaje, fecha_inicio, fecha_fin, activo FROM promociones ORDER BY fecha_creacion DESC&quot;));
+    }
+
+    @PostMapping
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; create(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @RequestBody Map&lt;String, Object&gt; body) {
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L37">        String error = validate(body);</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (error != null) return responses.error(HttpStatus.BAD_REQUEST, error);</span>
+<span class="nc" id="L39">        Integer id = jdbc.queryForObject(&quot;&quot;&quot;</span>
+                INSERT INTO promociones (titulo, descripcion, descuento_porcentaje, fecha_inicio, fecha_fin, activo)
+                VALUES (?, ?, ?, ?, ?, ?); SELECT CAST(SCOPE_IDENTITY() AS INT)
+<span class="nc" id="L42">                &quot;&quot;&quot;, Integer.class, body.get(&quot;titulo&quot;), emptyToNull(body.get(&quot;descripcion&quot;)), body.get(&quot;descuento_porcentaje&quot;),</span>
+<span class="nc" id="L43">                body.get(&quot;fecha_inicio&quot;), emptyToNull(body.get(&quot;fecha_fin&quot;)), toBit(body.getOrDefault(&quot;activo&quot;, true)));</span>
+<span class="nc" id="L44">        return responses.created(&quot;success&quot;, true, &quot;message&quot;, &quot;Promocion creada&quot;, &quot;id&quot;, id);</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; update(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @PathVariable Integer id,
+                                               @RequestBody Map&lt;String, Object&gt; body) {
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L52">        String error = validate(body);</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (error != null) return responses.error(HttpStatus.BAD_REQUEST, error);</span>
+<span class="nc" id="L54">        int rows = jdbc.update(&quot;&quot;&quot;</span>
+                UPDATE promociones
+                SET titulo = ?, descripcion = ?, descuento_porcentaje = ?, fecha_inicio = ?, fecha_fin = ?, activo = ?
+                WHERE id = ?
+<span class="nc" id="L58">                &quot;&quot;&quot;, body.get(&quot;titulo&quot;), emptyToNull(body.get(&quot;descripcion&quot;)), body.get(&quot;descuento_porcentaje&quot;),</span>
+<span class="nc" id="L59">                body.get(&quot;fecha_inicio&quot;), emptyToNull(body.get(&quot;fecha_fin&quot;)), toBit(body.getOrDefault(&quot;activo&quot;, true)), id);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Promocion no encontrada&quot;);</span>
+<span class="nc" id="L61">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Promocion actualizada&quot;);</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    ResponseEntity&lt;Map&lt;String, Object&gt;&gt; delete(@RequestHeader(value = &quot;Authorization&quot;, required = false) String authorization,
+                                               @PathVariable Integer id) {
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (auth.admin(authorization) == null) return responses.error(HttpStatus.FORBIDDEN, &quot;Acceso denegado. Se requieren permisos de administrador&quot;);</span>
+<span class="nc" id="L68">        int rows = jdbc.update(&quot;DELETE FROM promociones WHERE id = ?&quot;, id);</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (rows == 0) return responses.error(HttpStatus.NOT_FOUND, &quot;Promocion no encontrada&quot;);</span>
+<span class="nc" id="L70">        return responses.ok(&quot;success&quot;, true, &quot;message&quot;, &quot;Promocion eliminada&quot;);</span>
+    }
+
+    private static String validate(Map&lt;String, Object&gt; body) {
+<span class="nc bnc" id="L74" title="All 6 branches missed.">        if (blank(body.get(&quot;titulo&quot;)) || body.get(&quot;descuento_porcentaje&quot;) == null || blank(body.get(&quot;fecha_inicio&quot;))) {</span>
+<span class="nc" id="L75">            return &quot;Titulo, descuento y fecha de inicio son requeridos&quot;;</span>
+        }
+<span class="nc" id="L77">        return null;</span>
+    }
+
+    private static boolean blank(Object value) {
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        return value == null || String.valueOf(value).isBlank();</span>
+    }
+
+    private static Boolean toBit(Object value) {
+<span class="nc bnc" id="L85" title="All 4 branches missed.">        return Boolean.TRUE.equals(value) || List.of(&quot;true&quot;, &quot;1&quot;).contains(String.valueOf(value).toLowerCase());</span>
+    }
+
+    private static Object emptyToNull(Object value) {
+<span class="nc bnc" id="L89" title="All 4 branches missed.">        return value == null || String.valueOf(value).isBlank() ? null : value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

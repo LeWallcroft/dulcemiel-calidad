@@ -1,0 +1,20 @@
+D
+DulceMiel
+Productos
+Carrito 1
+Mis Pedidos
+Cliente QA
+Carrito
+Revisa cantidades antes de confirmar tu compra.
+Vaciar carrito
+DM
+Miel QA
+S/ 12.50 c/u
+S/ 12.50
+Eliminar
+Resumen
+Items
+1
+Total
+S/ 12.50
+Proceder al checkout

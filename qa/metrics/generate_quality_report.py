@@ -417,16 +417,31 @@ def build_summary(repo: Path, run_dir: Path, testlink_summary: Path | None = Non
     pending_playwright_paths = list((run_dir / "pending-playwright").glob("*.xml"))
     pt, pp, pf, ps = junit_counts(pending_playwright_paths)
     suites.append(suite_from_counts(
-        "Casos Fase 1 seleccionados", "Playwright", pt, pp, pf, ps,
+        "Casos funcionales y accesibilidad", "Playwright", pt, pp, pf, ps,
         outcomes.get("pending_playwright", "unknown"),
         [str(path.relative_to(repo)).replace("\\", "/") if path.is_relative_to(repo) else path.name
          for path in pending_playwright_paths],
-        "Ocho casos del registro; el estado se calcula desde JUnit de esta corrida, no desde resultados manuales previos.",
+        "Casos del registro; el estado se calcula desde JUnit de esta corrida, no desde resultados manuales previos.",
     ))
     if not pending_playwright_paths:
         suites[-1] = no_report_suite(
-            "Casos Fase 1 seleccionados", "Playwright", outcomes.get("pending_playwright", "unknown"),
+            "Casos funcionales y accesibilidad", "Playwright", outcomes.get("pending_playwright", "unknown"),
             "pending-playwright/junit.xml",
+        )
+
+    security_paths = list((run_dir / "security").glob("*.xml"))
+    st, sp, sf, ss = junit_counts(security_paths)
+    suites.append(suite_from_counts(
+        "Seguridad API — autorización RNF02", "Python/requests", st, sp, sf, ss,
+        outcomes.get("security", "unknown"),
+        [str(path.relative_to(repo)).replace("\\", "/") if path.is_relative_to(repo) else path.name
+         for path in security_paths],
+        "Seis comprobaciones de autenticación, rol y ausencia de producto denegado sobre SQL QA aislado.",
+    ))
+    if not security_paths:
+        suites[-1] = no_report_suite(
+            "Seguridad API — autorización RNF02", "Python/requests", outcomes.get("security", "unknown"),
+            "security/junit.xml",
         )
 
     suites.append(read_compatibility(run_dir, outcomes.get("compatibility", "unknown")))
@@ -531,6 +546,7 @@ def build_summary(repo: Path, run_dir: Path, testlink_summary: Path | None = Non
         severity_distribution[severity] = severity_distribution.get(severity, 0) + 1
 
     stability_data = read_json(repo / "qa/metrics/stability-baseline.json") or {}
+    historical_stability_data = read_json(repo / "qa/metrics/stability-baseline-historical-2026-11-13.json") or {}
     expected_fingerprint = stability_data.get("application_and_test_fingerprint", {})
     current_fingerprint: dict[str, str] = {}
     for relative in expected_fingerprint:
@@ -552,6 +568,28 @@ def build_summary(repo: Path, run_dir: Path, testlink_summary: Path | None = Non
     repeated_cases = len(per_case)
     flaky_cases = sum(len(statuses) > 1 for statuses in per_case.values())
     flaky_rate = pct(flaky_cases, repeated_cases) if fingerprint_matches else None
+    release = read_json(repo / "qa/metrics/release-observation.json") or {}
+    before = release.get("pre_release_defect_ids")
+    after = release.get("post_release_defect_ids")
+    valid_release = (
+        release.get("release_status") == "released"
+        and all(release.get(key) for key in ("release_version", "release_commit", "release_date", "observation_window", "incident_source"))
+        and isinstance(before, list) and isinstance(after, list)
+        and len(before) == len(set(before)) and len(after) == len(set(after))
+        and not set(before).intersection(after)
+    )
+    leakage_denominator = len(before) + len(after) if valid_release else None
+    defect_leakage = {
+        "status": "measured" if valid_release and leakage_denominator else "blocked_no_release_or_incident_window",
+        "rate_pct": pct(len(after), leakage_denominator) if valid_release and leakage_denominator else None,
+        "pre_release_confirmed": len(before) if valid_release else None,
+        "post_release_confirmed": len(after) if valid_release else None,
+        "denominator": leakage_denominator,
+        "evidence": "qa/metrics/release-observation.json",
+        "reason": ("Versión, periodo e incidencias confirmadas vinculadas a la liberación."
+                   if valid_release and leakage_denominator else
+                   "No existe liberación productiva observada con fuente de incidencias y denominador válido; Azure es no productivo."),
+    }
     publication = read_json(repo / "qa/testlink/results/publication-report.json")
     publication_outcome = os.getenv("CI_OUTCOME_TESTLINK_PUBLICATION", "skipped").lower()
     if publication:
@@ -608,10 +646,7 @@ def build_summary(repo: Path, run_dir: Path, testlink_summary: Path | None = Non
             "denominator_executed_unique_cases": len(executed_ids),
             "reason": "Cuenta defectos únicos confirmados y vinculados a casos fallidos del resumen de esta corrida; no todos los fallos de suite se cuentan automáticamente como defectos.",
         },
-        "defect_leakage": {
-            "rate_pct": None,
-            "reason": "Falta una fuente de incidencias posliberación vinculadas a versión y periodo de observación.",
-        },
+        "defect_leakage": defect_leakage,
         "flaky_tests": {
             "status": "measured" if fingerprint_matches and len(runs) >= 2 else "not_comparable",
             "rate_pct": flaky_rate,
@@ -621,14 +656,14 @@ def build_summary(repo: Path, run_dir: Path, testlink_summary: Path | None = Non
             "fingerprint_matches": fingerprint_matches,
             "reason": "Mismo fingerprint de código de aplicación y runner; tasa = casos con estados distintos / casos repetidos." if fingerprint_matches else "El código/runner actual difiere del fingerprint de la línea base; repetir con versión y entorno constantes.",
             "historical_controlled_baseline": {
-                "commit": stability_data.get("control", {}).get("commit"),
-                "environment": stability_data.get("control", {}).get("environment"),
-                "cases_repeated": stability_data.get("result", {}).get("cases_repeated"),
-                "cases_flaky": stability_data.get("result", {}).get("cases_flaky"),
-                "rate_pct": stability_data.get("result", {}).get("flaky_rate_pct"),
-                "runs": stability_data.get("control", {}).get("repeat_count", len(runs)),
-                "retries": stability_data.get("control", {}).get("retry_policy"),
-                "interpretation": stability_data.get("result", {}).get("interpretation"),
+                "commit": historical_stability_data.get("control", {}).get("commit"),
+                "environment": historical_stability_data.get("control", {}).get("environment"),
+                "cases_repeated": historical_stability_data.get("result", {}).get("cases_repeated"),
+                "cases_flaky": historical_stability_data.get("result", {}).get("cases_flaky"),
+                "rate_pct": historical_stability_data.get("result", {}).get("flaky_rate_pct"),
+                "runs": historical_stability_data.get("control", {}).get("repeat_count", len(historical_stability_data.get("runs", []))),
+                "retries": historical_stability_data.get("control", {}).get("retry_policy"),
+                "interpretation": historical_stability_data.get("result", {}).get("interpretation"),
             },
         },
         "automation": cases,
@@ -671,14 +706,15 @@ def report_trends(repo: Path | None, summary: dict[str, Any]) -> tuple[str, str]
     by_run = {str(item["metadata"].get("run_id") or item["metadata"].get("build_id")): item for item in history}
     recent = sorted(by_run.values(), key=lambda item: str(item["metadata"].get("timestamp_utc") or ""), reverse=True)[:3]
     ci_rows = "".join(
-        "<tr><td>{}</td><td>{}</td><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{:.2f}%</td></tr>".format(
+        "<tr><td>{}</td><td>{}</td><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
             html.escape(str(item["metadata"].get("timestamp_utc") or "N/A")),
             html.escape(str(item["metadata"].get("build_number") or item["metadata"].get("build_id") or "N/A")),
             html.escape(str(item["metadata"].get("commit") or "N/A")[:8]),
             item["summary"]["automated_linked_cases"]["total_executed"],
             item["summary"]["automated_linked_cases"]["passed"],
             item["summary"]["automated_linked_cases"]["failed"],
-            item["summary"]["automated_linked_cases"]["pass_rate_pct"],
+            ("N/A" if item["summary"]["automated_linked_cases"].get("pass_rate_pct") is None
+             else f"{item['summary']['automated_linked_cases']['pass_rate_pct']:.2f}%"),
         ) for item in recent
     )
     ci_table = ("<h2>Tendencia de CI (builds disponibles)</h2>"
@@ -755,6 +791,7 @@ def html_report(summary: dict[str, Any], repo: Path | None = None) -> str:
     automation_class = summary["automation"].get("automation_classification", {})
     defects = summary["defects"]
     flaky = summary["flaky_tests"]
+    leakage = summary["defect_leakage"]
     ci_trend, controlled_trend = report_trends(repo, summary)
     junit = next((row for row in suites if row.get("tool") == "Maven/Surefire"), None)
     junit_counts = junit["counts"] if junit else None
@@ -764,6 +801,8 @@ def html_report(summary: dict[str, Any], repo: Path | None = None) -> str:
         else f"{flaky['rate_pct']:.2f}% ({flaky['cases_flaky']}/{flaky['cases_repeated']} casos; {flaky['runs']} corridas)"
     )
     automation_pct_text = "N/A" if summary["automation"]["automation_rate_pct"] is None else f"{summary['automation']['automation_rate_pct']:.2f}%"
+    leakage_text = (f"{leakage['rate_pct']:.2f}% ({leakage['post_release_confirmed']}/{leakage['denominator']})"
+                    if leakage["status"] == "measured" else "bloqueado: " + leakage["reason"])
     objective_map = summary.get("objective_mapping", {})
     objective_readings = {
         "OE1": f"El catálogo enlaza casos con HU/criterios; hay {summary['automation']['catalog_case_count']} IDs identificados. Ese conteo demuestra trazabilidad del catálogo, pero no cobertura de requisitos: falta el total canónico de HU y criterios para dividir casos/requisitos cubiertos entre los existentes.",
@@ -772,7 +811,7 @@ def html_report(summary: dict[str, Any], repo: Path | None = None) -> str:
         "OE4": f"Para esta corrida: {rates['passed']} aprobados y {rates['failed']} no aprobados entre {rates['total_executed']} IDs automatizados únicos con estado. Pass/fail rate describe el resultado observado; cada no aprobado requiere clasificar si proviene del producto, la prueba, datos o entorno antes de contarlo como defecto.",
         "OE5": f"K6 presenta {sum(item.get('status') == 'passed' for item in summary['k6'])} perfiles aprobados de {len(summary['k6'])} con un resumen interpretable; p95, error de solicitudes, VUs y duración describen carga en el ambiente QA. Accesibilidad, seguridad y compatibilidad tienen resultados separados y solo cubren rutas/escenarios ejecutados.",
         "OE6": f"La tasa de automatización es {automation_pct_text} = {automation_class.get('automated_linked', 0)} casos automatizados/enlazados ÷ {automation_class.get('applicable_cases', 0)} casos aplicables × 100. Las pruebas manuales puras no están en el denominador; las brechas sí. La presencia de Jenkins/GitHub Actions y Docker se evidencia en sus builds y artefactos.",
-        "OE7": f"Se leen en conjunto cobertura, resultados pass/fail, análisis estático, defectos confirmados, estabilidad y automatización. En esta corrida, la tasa de defectos confirmados es {defects['rate_per_100_executed_cases'] if defects['rate_per_100_executed_cases'] is not None else 'N/A'} por cada 100 casos únicos ejecutados; defect leakage queda N/A sin release y periodo observados. No existe un porcentaje global de OE7 mientras la rúbrica no asigne ponderaciones.",
+        "OE7": f"Se leen en conjunto cobertura, resultados pass/fail, análisis estático, defectos confirmados, estabilidad y automatización. En esta corrida, la tasa de defectos confirmados es {defects['rate_per_100_executed_cases'] if defects['rate_per_100_executed_cases'] is not None else 'N/A'} por cada 100 casos únicos ejecutados; defect leakage: {leakage_text}. No existe un porcentaje global de OE7 mientras la rúbrica no asigne ponderaciones.",
     }
     objective_rows = "".join(
         "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
@@ -831,7 +870,7 @@ th{{background:#f6f8fa}} .failure{{color:#b42318}} .success{{color:#18794e}} .na
 <li><b>Análisis estático Java:</b> {html.escape(str(static.get('finding_count') if static.get('finding_count') is not None else 'N/A'))} hallazgos SpotBugs: {html.escape(str(static.get('new_finding_count', 'N/A')))} nuevos y {html.escape(str(static.get('existing_finding_count', 'N/A')))} existentes frente a la corrida base {html.escape(str(static.get('baseline_run_id', 'N/A')))}. Por regla/prioridad/estado: {html.escape(spotbugs_rules)}. P1/P2/P3 son categorías de prioridad que el analizador asigna, no severidad confirmada del defecto. La clave de comparación es regla + clase primaria; líneas/instanceHash no se usan para evitar contar el mismo hallazgo otra vez al moverse de línea. Los nuevos requieren triage y no se suman automáticamente al registro de defectos.</li>
 <li><b>Análisis estático TypeScript:</b> {html.escape(str(ts_analysis.get('finding_count') if ts_analysis.get('finding_count') is not None else 'N/A'))} diagnósticos, {html.escape(str(ts_analysis.get('new_finding_count') if ts_analysis.get('new_finding_count') is not None else 'N/A'))} nuevos frente a baseline; detalle por regla/severidad/estado: {html.escape(ts_rules)}. TS#### es el código de diagnóstico del compilador; “error” indica severidad técnica del compilador y no impacto de negocio. El estado nuevo/existente compara archivo, regla y mensaje. Evidencia: {html.escape(str(ts_analysis.get('evidence') or 'reporte ausente'))}.</li>
 <li><b>Defectos confirmados:</b> {defects['confirmed_count']} defectos únicos vinculados a IDs fallidos del resumen; tasa {defects['rate_per_100_executed_cases'] if defects['rate_per_100_executed_cases'] is not None else 'N/A'} por cada 100 casos automatizados únicos ejecutados (defectos confirmados ÷ {defects.get('denominator_executed_unique_cases', 0)} casos ejecutados × 100). Distribución de severidad: {html.escape(json.dumps(defects['severity_distribution'], ensure_ascii=False))}; total triado abierto en el registro: {defects['triaged_confirmed_open_total']}. El total abierto es acumulado y no se usa como numerador de esta corrida salvo que coincida con un caso fallido actual.</li>
-<li><b>Defect leakage:</b> N/A, no medible. La fórmula es defectos confirmados posteriores a la liberación ÷ defectos confirmados preliberación y posliberación × 100. Falta asociar incidencias a una versión liberada y a un periodo de observación; N/A significa ausencia de base válida, no cero defectos.</li>
+<li><b>Defect leakage:</b> {html.escape(leakage_text)}. Fórmula: defectos confirmados posteriores a la liberación ÷ defectos confirmados preliberación y posliberación × 100. La ausencia de una versión productiva observada no equivale a 0 %.</li>
 <li><b>Flaky rate del commit actual:</b> {html.escape(flaky_current_text)} Un caso inestable cambia entre aprobado y no aprobado al repetirlo con el mismo código, datos y entorno. Fórmula: casos inestables ÷ casos repetidos comparables × 100. Muestra histórica controlada: {html.escape(str(flaky.get('historical_controlled_baseline', {}).get('cases_flaky', 'N/A')))} de {html.escape(str(flaky.get('historical_controlled_baseline', {}).get('cases_repeated', 'N/A')))} casos en {html.escape(str(flaky.get('historical_controlled_baseline', {}).get('runs', 'N/A')))} corridas = {html.escape(str(flaky.get('historical_controlled_baseline', {}).get('rate_pct', 'N/A')))}%; retries: {html.escape(str(flaky.get('historical_controlled_baseline', {}).get('retries', 'N/A')))}. Ese valor corresponde al commit/entorno históricos registrados, no se atribuye a este build.</li>
 <li><b>Automatización del catálogo:</b> {('N/A' if summary['automation']['automation_rate_pct'] is None else f"{summary['automation']['automation_rate_pct']:.2f}% ({automation_class.get('automated_linked', 0)}/{automation_class.get('applicable_cases', 0)} casos automatizables)")}. Fórmula: casos automatizados y enlazados ÷ casos aplicables × 100. Las pruebas manuales puras ({automation_class.get('manual_only', 0)}) se excluyen del denominador; las brechas de automatización ({automation_class.get('automation_gap', 0)}) permanecen en él. Este indicador aporta a OE6 y OE7.</li>
 <li><b>Cobertura de ejecución del catálogo en este build:</b> {('N/A' if summary['automation']['execution_coverage_pct'] is None else f"{summary['automation']['execution_coverage_pct']:.2f}% ({summary['automation']['unique_cases_with_automated_result_this_build']}/{summary['automation']['catalog_case_count']})")}. Fórmula: IDs con resultado automatizado actual ÷ IDs del catálogo × 100. Mide alcance de esta corrida, no cuántos casos están automatizados; los IDs no ejecutados quedan fuera del pass/fail y se muestran como brecha de ejecución. Se vincula a OE4/OE6.

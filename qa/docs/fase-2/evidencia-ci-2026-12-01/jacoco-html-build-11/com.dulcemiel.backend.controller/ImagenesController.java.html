@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImagenesController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">backend</a> &gt; <a href="index.source.html" class="el_package">com.dulcemiel.backend.controller</a> &gt; <span class="el_source">ImagenesController.java</span></div><h1>ImagenesController.java</h1><pre class="source lang-java linenums">package com.dulcemiel.backend.controller;
+
+import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/imagenes&quot;)
+public class ImagenesController {
+    private final JdbcTemplate jdbc;
+
+<span class="fc" id="L14">    public ImagenesController(JdbcTemplate jdbc) {</span>
+<span class="fc" id="L15">        this.jdbc = jdbc;</span>
+<span class="fc" id="L16">    }</span>
+
+    @GetMapping(&quot;/{tipo}/{id}&quot;)
+    ResponseEntity&lt;?&gt; image(@PathVariable String tipo, @PathVariable Integer id) {
+<span class="nc bnc" id="L20" title="All 4 branches missed.">        String query = switch (tipo) {</span>
+<span class="nc" id="L21">            case &quot;producto&quot; -&gt; &quot;SELECT imagen_data AS data, imagen_mime AS mime FROM productos WHERE id = ?&quot;;</span>
+<span class="nc" id="L22">            case &quot;carrusel&quot; -&gt; &quot;SELECT imagen_data AS data, imagen_mime AS mime FROM carrusel_inicio WHERE id = ?&quot;;</span>
+<span class="nc" id="L23">            case &quot;logo&quot; -&gt; &quot;SELECT logo_data AS data, logo_mime AS mime FROM configuracion_sitio WHERE id = ?&quot;;</span>
+<span class="nc" id="L24">            default -&gt; null;</span>
+        };
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (query == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(&quot;success&quot;, false, &quot;message&quot;, &quot;Tipo de imagen no encontrado&quot;));</span>
+<span class="nc" id="L27">        var rows = jdbc.queryForList(query, id);</span>
+<span class="nc bnc" id="L28" title="All 4 branches missed.">        if (rows.isEmpty() || rows.get(0).get(&quot;data&quot;) == null) {</span>
+<span class="nc" id="L29">            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(&quot;success&quot;, false, &quot;message&quot;, &quot;Imagen no encontrada&quot;));</span>
+        }
+<span class="nc" id="L31">        byte[] data = (byte[]) rows.get(0).get(&quot;data&quot;);</span>
+<span class="nc" id="L32">        String mime = String.valueOf(rows.get(0).getOrDefault(&quot;mime&quot;, &quot;image/png&quot;));</span>
+<span class="nc" id="L33">        return ResponseEntity.ok()</span>
+<span class="nc" id="L34">                .contentType(MediaType.parseMediaType(mime))</span>
+<span class="nc" id="L35">                .cacheControl(CacheControl.noStore())</span>
+<span class="nc" id="L36">                .body(data);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

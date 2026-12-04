@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.3",
   "project": "Dulce Miel",
   "environment": "Registro histórico de varios entornos QA; último retest en GitHub Actions y Jenkins con Docker Compose aislado",
-  "detected_commit": "Varios commits históricos; último retest df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
+  "detected_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab (GitHub Actions build 12; run 46596559575; Quality Gate SUCCESS; defect retests user-reported on QA local candidate)",
   "triage_policy": {
     "confirmed": "Reproducible test failure corroborated by the rendered DOM or current template; not a failure inferred from status alone.",
     "severity": {
@@ -13,7 +13,7 @@
   "defects": [
     {
       "defect_id": "DEF-ACC-001",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "Filtros del catálogo carecen de etiqueta programática",
       "case_ids": [
@@ -37,11 +37,18 @@
       "evidence_files": [
         "qa/artifacts/build-16-48a2e976/pending-playwright/TC-NF-ACC-004.png"
       ],
-      "latest_evidence_interpretation": "El caso asociado volvió a no aprobar en build 16. La captura/XML describe la observación del test; en TC-NF-INT-002 la causa raíz sigue sin confirmarse."
+      "latest_evidence_interpretation": "TC-NF-ACC-004: los filtros y controles auditados tienen nombre accesible; 0 controles/imagenes sin nombre en el retest.",
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ]
     },
     {
       "defect_id": "DEF-ACC-002",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "El cambio de cantidad del carrito no se anuncia a tecnología asistiva",
       "case_ids": [
@@ -65,7 +72,14 @@
       "evidence_files": [
         "qa/artifacts/build-16-48a2e976/pending-playwright/TC-NF-ACC-008.png"
       ],
-      "latest_evidence_interpretation": "El caso asociado volvió a no aprobar en build 16. La captura/XML describe la observación del test; en TC-NF-INT-002 la causa raíz sigue sin confirmarse."
+      "latest_evidence_interpretation": "TC-NF-ACC-008: el cambio de cantidad deja 2 regiones de anuncio en el DOM.",
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ]
     },
     {
       "defect_id": "DEF-ACC-003",
@@ -97,22 +111,23 @@
       "fix_status": "ci_verified",
       "fix_evidence": "qa/docs/fase-1/evidencia-ci-2026-11-29/github-current-run.json, jenkins-current-run.json, github-TC-NF-ACC-009.png y jenkins-TC-NF-ACC-009.png",
       "verified_commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-      "verified_runs": ["GitHub Actions 46341351886", "Jenkins DulceMiel-QA #9"]
+      "verified_runs": [
+        "GitHub Actions 46341351886",
+        "Jenkins DulceMiel-QA #9"
+      ]
     },
     {
       "defect_id": "DEF-ACC-004",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Alta",
-      "title": "Los formularios de registro e inicio de sesión no nombran programáticamente sus campos",
+      "title": "Nombres accesibles ausentes en campos de registro e inicio de sesión (hallazgo histórico corregido)",
       "case_ids": [
-        "TC-NF-ACC-002",
-        "TC-NF-ACC-003"
+        "TC-NF-ACC-002"
       ],
-      "detail": "Axe 4.14.0 encontró 4 campos sin nombre accesible en registro y 2 en inicio de sesión (regla label, impacto axe critical). Se confirma inspeccionando controles del flujo de autenticación. La revisión con lector sigue siendo manual para comprobar el anuncio hablado.",
+      "detail": "El hallazgo histórico de axe sobre nombres programáticos fue corregido y queda cerrado solo para ese alcance. La observación manual posterior de que Narrador no anuncia validación/resultado del acceso se separa en DEF-ACC-012; no se considera resuelta por axe, DOM ni Playwright.",
       "source": "frontend/src/app/modules/auth/register/register.component.ts; frontend/src/app/modules/auth/login/login.component.ts",
       "evidence_cases": [
-        "TC-NF-ACC-002",
-        "TC-NF-ACC-003"
+        "TC-NF-ACC-002"
       ],
       "evidence_files": [
         "qa/artifacts/github-actions-build-8/dulce-miel-quality-8-1/qa/artifacts/build-8-49bb9102/accessibility-axe/axe-results.json"
@@ -125,11 +140,20 @@
       "date_interpretation": "Fecha en que se estructuró el registro; la fecha de primera observación no estaba normalizada en la evidencia original.",
       "deduplication_key": "DEF-ACC-004",
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
-      "version_evidence_reference": "github-actions-build-8-2026-11-13"
+      "version_evidence_reference": "github-actions-build-8-2026-11-13",
+      "fix_status": "ci_verified_historical_scope",
+      "fix_evidence": "TC-NF-ACC-002 y el mapa de etiquetas/controles en GitHub Actions run 46579427327 (619921f397c0441147ae4780d0cf7af9c35ebc92); evidencia anterior de axe y build archivada. El alcance hablado se conserva separado en DEF-ACC-012.",
+      "verified_commit": "619921f397c0441147ae4780d0cf7af9c35ebc92",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11",
+        "GitHub Actions build 11 / run 46579427327"
+      ],
+      "latest_evidence_interpretation": "La etiqueta programática auditada está corregida y verificada; la locución manual del flujo, inicialmente pendiente, se registra aprobada en el retest reportado y se rastrea/cierra en DEF-ACC-012."
     },
     {
       "defect_id": "DEF-ACC-005",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "El control de cantidad en detalle de producto no tiene nombre accesible",
       "case_ids": [
@@ -151,11 +175,19 @@
       "date_interpretation": "Fecha en que se estructuró el registro; la fecha de primera observación no estaba normalizada en la evidencia original.",
       "deduplication_key": "DEF-ACC-005",
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
-      "version_evidence_reference": "github-actions-build-8-2026-11-13"
+      "version_evidence_reference": "github-actions-build-8-2026-11-13",
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ],
+      "latest_evidence_interpretation": "TC-NF-ACC-006: cantidad y Agregar son accesibles y operables con teclado; axe 0 violaciones en el detalle."
     },
     {
       "defect_id": "DEF-ACC-006",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "El enlace Volver a productos no alcanza contraste WCAG AA",
       "case_ids": [
@@ -180,11 +212,18 @@
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
       "version_evidence_reference": "github-actions-build-8-2026-11-13",
       "last_reproduced_run": "GitHub Actions build 16 / run 43414310448 / commit 2569f4358502fc0725a318b002f50798a823d0c0 / 2026-11-13",
-      "latest_evidence_interpretation": "El caso asociado volvió a no aprobar en build 16. La captura/XML describe la observación del test; en TC-NF-INT-002 la causa raíz sigue sin confirmarse."
+      "latest_evidence_interpretation": "TC-NF-ACC-014: axe 0 violaciones y 0 incompletas en nueve rutas, incluido el detalle del producto.",
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ]
     },
     {
       "defect_id": "DEF-F-004",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "El backend acepta cantidad cero al agregar producto al carrito",
       "case_ids": [
@@ -211,11 +250,19 @@
       "date_interpretation": "Fecha en que se estructuró el registro; la fecha de primera observación no estaba normalizada en la evidencia original.",
       "deduplication_key": "DEF-F-004",
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
-      "version_evidence_reference": "github-actions-build-8-2026-11-13"
+      "version_evidence_reference": "github-actions-build-8-2026-11-13",
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ],
+      "latest_evidence_interpretation": "TC-F-010: la API rechaza cantidad cero; el caso aprobo en ambos pipelines."
     },
     {
       "defect_id": "DEF-F-005",
-      "status": "confirmed_open",
+      "status": "verified_closed",
       "severity": "Media",
       "title": "Crear producto sin imagen provocaba error SQL 500",
       "case_ids": [
@@ -239,15 +286,28 @@
       "deduplication_key": "DEF-F-005",
       "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
       "version_evidence_reference": "github-actions-build-8-2026-11-13",
-      "evidence_files": []
+      "evidence_files": [],
+      "fix_status": "ci_verified",
+      "fix_evidence": "qa/docs/fase-2/evidencia-ci-2026-11-30/github-current-run.json, jenkins-current-run.json, github-quality-summary.json y jenkins-quality-summary.json",
+      "verified_commit": "6cc0428c703caf7ecd56b8b8630a01f68158a221",
+      "verified_runs": [
+        "GitHub Actions 46357235399",
+        "Jenkins DulceMiel-QA #11"
+      ],
+      "latest_evidence_interpretation": "TC-F-017: creacion y actualizacion administrativa de producto aprobaron en ambos pipelines."
     },
     {
       "defect_id": "DEF-ACC-007",
       "status": "verified_closed",
       "severity": "Media",
       "title": "El menú de cuenta reemplaza el nombre visible por otro nombre accesible",
-      "case_ids": ["TC-NF-ACC-015"],
-      "requirement_ids": ["RNF01", "CA34"],
+      "case_ids": [
+        "TC-NF-ACC-015"
+      ],
+      "requirement_ids": [
+        "RNF01",
+        "CA34"
+      ],
       "detail": "Axe detectó label-content-name-mismatch en #navbarDropdown en cuatro rutas autenticadas. La causa única era aria-label='Opciones de cuenta', que reemplazaba el nombre visible del usuario. Se retiró ese aria-label y se declaró aria-haspopup.",
       "source": "frontend/src/app/components/navbar/navbar.component.html",
       "first_observed_run": "phase1-local-axe-2026-11-29",
@@ -257,15 +317,23 @@
       "fix_status": "ci_verified",
       "fix_evidence": "qa/docs/fase-1/evidencia-local-2026-11-29/axe-primer-hallazgos.csv y axe-final-resumen.json; qa/docs/fase-1/evidencia-ci-2026-11-29/github-quality-summary.json y jenkins-quality-summary.json (axe-core passed)",
       "verified_commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-      "verified_runs": ["GitHub Actions 46341351886", "Jenkins DulceMiel-QA #9"]
+      "verified_runs": [
+        "GitHub Actions 46341351886",
+        "Jenkins DulceMiel-QA #9"
+      ]
     },
     {
       "defect_id": "DEF-ACC-008",
       "status": "verified_closed",
       "severity": "Alta",
       "title": "La cantidad del detalle de producto carece de etiqueta programática",
-      "case_ids": ["TC-NF-ACC-006"],
-      "requirement_ids": ["RNF01", "CA25"],
+      "case_ids": [
+        "TC-NF-ACC-006"
+      ],
+      "requirement_ids": [
+        "RNF01",
+        "CA25"
+      ],
       "detail": "Axe detectó la regla label de impacto critical en el input de cantidad del detalle. El label visible no tenía for y el input no tenía id. Ambos se asociaron mediante detalle-cantidad.",
       "source": "frontend/src/app/modules/productos/detalle-producto/detalle-producto.component.ts",
       "first_observed_run": "phase1-local-axe-2026-11-29",
@@ -275,15 +343,23 @@
       "fix_status": "ci_verified",
       "fix_evidence": "qa/docs/fase-1/evidencia-local-2026-11-29/axe-primer-hallazgos.csv y axe-final-resumen.json; qa/docs/fase-1/evidencia-ci-2026-11-29/github-quality-summary.json y jenkins-quality-summary.json (axe-core passed)",
       "verified_commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-      "verified_runs": ["GitHub Actions 46341351886", "Jenkins DulceMiel-QA #9"]
+      "verified_runs": [
+        "GitHub Actions 46341351886",
+        "Jenkins DulceMiel-QA #9"
+      ]
     },
     {
       "defect_id": "DEF-ACC-009",
       "status": "verified_closed",
       "severity": "Media",
       "title": "Contraste del texto alternativo del producto no verificable sobre degradado",
-      "case_ids": ["TC-NF-ACC-014"],
-      "requirement_ids": ["RNF01", "CA33"],
+      "case_ids": [
+        "TC-NF-ACC-014"
+      ],
+      "requirement_ids": [
+        "RNF01",
+        "CA33"
+      ],
       "detail": "Axe dejó color-contrast como inconcluso en .image-fallback. La inspección del CSS encontró texto claro sobre un extremo amarillo del degradado. Se sustituyó por fondo sólido #1f6b4d; el contraste calculado con #fff8e7 es 6,07:1 y axe final no dejó inconclusos.",
       "source": "frontend/src/app/modules/productos/detalle-producto/detalle-producto.component.scss",
       "first_observed_run": "phase1-local-axe-2026-11-29",
@@ -293,7 +369,10 @@
       "fix_status": "ci_verified",
       "fix_evidence": "qa/docs/fase-1/evidencia-local-2026-11-29/axe-primer-resumen.json y axe-final-resumen.json; qa/docs/fase-1/evidencia-ci-2026-11-29/github-quality-summary.json y jenkins-quality-summary.json (axe-core passed)",
       "verified_commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-      "verified_runs": ["GitHub Actions 46341351886", "Jenkins DulceMiel-QA #9"]
+      "verified_runs": [
+        "GitHub Actions 46341351886",
+        "Jenkins DulceMiel-QA #9"
+      ]
     },
     {
       "defect_id": "DEF-INT-006",
@@ -330,21 +409,119 @@
       "fix_status": "ci_verified",
       "fix_evidence": "qa/docs/fase-1/evidencia-local-2026-11-29/int-002-diagnostico-ng0200.xml e int-002-retest.xml; qa/docs/fase-1/evidencia-ci-2026-11-29/github-behave-carrito.xml, jenkins-behave-carrito.xml, github-current-run.json y jenkins-current-run.json",
       "verified_commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-      "verified_runs": ["GitHub Actions 46341351886", "Jenkins DulceMiel-QA #9"]
+      "verified_runs": [
+        "GitHub Actions 46341351886",
+        "Jenkins DulceMiel-QA #9"
+      ]
+    },
+    {
+      "defect_id": "DEF-ACC-010",
+      "status": "verified_closed",
+      "severity": "Alta",
+      "title": "El contenido de seguimiento de pedidos no es alcanzable con teclado y Narrador",
+      "case_ids": [
+        "TC-NF-ACC-011"
+      ],
+      "requirement_ids": [
+        "RNF01",
+        "CA30"
+      ],
+      "detail": "Repetición manual reportada el 2026-12-01: solo se detectan los botones superiores; Tab no entra a la tabla/detalle del pedido y Narrador no anuncia la selección ni los datos del pedido. No se proporcionaron versión exacta del navegador/Narrador, commit observado durante la locución ni captura/audio. La validación automatizada de foco/DOM no sustituye este fallo manual. Retest posterior al fix: la persona evaluadora informa que la prueba queda aprobada y que el detalle del producto/pedido se detecta siguiendo su jerarquía. La inspección DOM posterior en QA mostró título de pedido, estado y tabla semántica con encabezados y producto; esta inspección complementa, pero no sustituye, el resultado auditivo informado.",
+      "source": "frontend/src/app/app.component.html; frontend/src/app/app.component.ts; frontend/src/app/modules/seguimiento (flujo probado)",
+      "evidence_cases": [
+        "TC-NF-ACC-011"
+      ],
+      "first_observed_run": "manual-narrator-2026-11-30",
+      "module": "accesibilidad / seguimiento de pedidos",
+      "version_detected": "Frontend QA candidato a5db5e2d5caf39865b4256dc74587bbe869060ab; retest narrado por la persona evaluadora.",
+      "recorded_on": "2026-12-01",
+      "first_observed_on": "2026-11-30",
+      "deduplication_key": "DEF-ACC-010",
+      "release_association": "Sin versión liberada y periodo posliberación vinculados; no usar para calcular leakage.",
+      "last_reproduced_run": "manual-narrator-retest-2026-12-01-a5db5e2-user-reported",
+      "evidence_files": [
+        "Resultado manual aprobado comunicado por la persona evaluadora el 2026-12-01 en esta conversación; no se adjuntó captura/audio/transcripción.",
+        "qa/docs/fase-2/evidencia-local-2026-12-01/despliegue-qa-a5db5e2.json",
+        "GitHub Actions run 46596559575 (CI candidato a5db5e2)."
+      ],
+      "latest_evidence_interpretation": "Cerrado tras retest manual aprobado reportado por la persona evaluadora sobre QA a5db5e2, más CI build 12 y regresión Playwright de foco/tabla. El detalle se percibe según su jerarquía de lectura. No se proporcionaron versiones exactas de navegador/Narrador ni captura/audio; conservar esta limitación en el informe.",
+      "fix_status": "manual_user_reported_and_ci_verified",
+      "implementation_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+      "implementation_evidence": "GitHub Actions build 12 / run 46596559575: 15/15 casos Playwright; TC-NF-ACC-015 valida recorrido por teclado y foco de la tabla de detalle. Retest manual aprobado comunicado el 2026-12-01; la persona evaluadora indica que el detalle se detecta siguiendo su jerarquía. DOM de QA muestra tabla con encabezados, datos del producto y total.",
+      "verified_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+      "verified_runs": [
+        "GitHub Actions build 12 / run 46596559575 — candidato a5db5e2, suites automatizadas aprobadas",
+        "Retest manual Narrador 2026-12-01 — aprobado según comunicación de la persona evaluadora; QA local desplegado con frontend a5db5e2"
+      ],
+      "resolved_on": "2026-12-01",
+      "resolution_limitations": "El resultado manual fue reportado por la persona evaluadora. No se adjuntaron captura/audio/transcripción, versión de navegador/Narrador ni locuciones textuales; no interpretar esta ausencia como resultado cero ni como evidencia sensorial archivada."
+    },
+    {
+      "defect_id": "DEF-ACC-012",
+      "status": "verified_closed",
+      "severity": "Alta",
+      "title": "Narrador no anuncia los mensajes de validación ni el resultado del inicio de sesión",
+      "case_ids": [
+        "TC-NF-ACC-003"
+      ],
+      "requirement_ids": [
+        "RNF01"
+      ],
+      "detail": "Repetición manual reportada el 2026-12-01: Narrador reconoce botones, etiquetas y letras introducidas, pero no detecta/anuncia el campo o mensaje de error por usuario/credenciales inválidas ni narra el resultado al iniciar sesión con credenciales correctas. No se proporcionaron versión exacta del navegador/Narrador, commit observado durante la locución ni captura/audio. Retest posterior al fix: la persona evaluadora informó que las pruebas quedan aprobadas; no aportó transcripción literal de los anuncios ni separó el resultado de login inválido/válido.",
+      "source": "frontend/src/app/modules/auth/login/login.component.ts (mensajes de validación/resultado); causa raíz de salida hablada requiere retest",
+      "evidence_cases": [
+        "TC-NF-ACC-003"
+      ],
+      "first_observed_run": "manual-narrator-2026-11-30",
+      "module": "accesibilidad / inicio de sesión",
+      "recorded_on": "2026-12-01",
+      "first_observed_on": null,
+      "deduplication_key": "DEF-ACC-012",
+      "release_association": "Sin versión liberada ni ventana posliberación; no usar para leakage.",
+      "last_reproduced_run": "manual-narrator-retest-2026-12-01-a5db5e2-user-reported",
+      "evidence_files": [
+        "Resultado manual aprobado comunicado por la persona evaluadora el 2026-12-01 en esta conversación; no se adjuntó captura/audio/transcripción.",
+        "qa/docs/fase-2/evidencia-local-2026-12-01/despliegue-qa-a5db5e2.json",
+        "GitHub Actions run 46596559575 (CI candidato a5db5e2)."
+      ],
+      "fix_status": "manual_user_reported_and_ci_verified",
+      "implementation_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+      "implementation_evidence": "GitHub Actions build 12 / run 46596559575: flujo de login y estados de error/acceso pasan la automatización. Retest manual aprobado comunicado el 2026-12-01 por la persona evaluadora para las pruebas de Narrador; no se proporcionaron palabras literales.",
+      "latest_evidence_interpretation": "Cerrado tras aprobación manual reportada por la persona evaluadora sobre QA a5db5e2, coherente con CI build 12 y regresiones Playwright para estados de error y acceso correcto. La conversación no incluye palabras literales anunciadas ni versiones de Narrador/navegador; registrar esa limitación.",
+      "verified_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+      "verified_runs": [
+        "GitHub Actions build 12 / run 46596559575 — candidato a5db5e2, suites automatizadas aprobadas",
+        "Retest manual Narrador 2026-12-01 — aprobado según comunicación de la persona evaluadora; QA local desplegado con frontend a5db5e2"
+      ],
+      "version_detected": "Frontend QA candidato a5db5e2d5caf39865b4256dc74587bbe869060ab; retest narrado por la persona evaluadora.",
+      "resolved_on": "2026-12-01",
+      "resolution_limitations": "El resultado manual fue reportado por la persona evaluadora. No se adjuntaron captura/audio/transcripción, versión de navegador/Narrador ni locuciones textuales; no interpretar esta ausencia como resultado cero ni como evidencia sensorial archivada."
     }
   ],
   "date_policy": "recorded_on es la fecha del registro estructurado; first_observed_on queda null cuando no consta en la evidencia original. No sustituir una fecha desconocida por la fecha de registro.",
   "deduplication_policy": "Un registro por defecto raíz confirmado, identificado por defect_id/deduplication_key; varios casos asociados al mismo defecto no incrementan el conteo.",
   "last_reconciled_run": {
     "provider": "GitHub Actions",
-    "run_id": "46341351886",
-    "build_number": 2,
-    "commit": "df89d72b9c552c50e2fbca4cad4f72f9d087c6bd",
-    "date": "2026-11-29",
-    "unique_automated_cases": 36,
+    "run_id": "46596559575",
+    "build_number": 12,
+    "commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+    "run_url": "https://github.com/LeWallcroft/dulcemiel-calidad/actions/runs/46596559575",
+    "timestamp_utc": "2026-12-01T07:43:09Z",
+    "date": "2026-12-01",
+    "unique_automated_cases": 48,
+    "passed_case_ids": 48,
     "failed_case_ids": [],
-    "jenkins_build": 9,
-    "jenkins_result": "SUCCESS",
-    "interpretation": "Los 36 IDs automatizados de la corrida aprobaron en GitHub Actions y Jenkins sobre el mismo commit; 13 IDs del catálogo siguen sin resultado en esas corridas. El registro histórico conserva siete defectos abiertos que requieren retest específico antes de cerrarse."
+    "confirmed_defects_linked_to_automated_failures": 0,
+    "manual_case_ids": [
+      "TC-NF-ACC-003",
+      "TC-NF-ACC-011"
+    ],
+    "manual_case_status": "TC-NF-ACC-003 y TC-NF-ACC-011 aprobados en retest manual reportado por la persona evaluadora el 2026-12-01, tras desplegar frontend a5db5e2 en QA. Para TC-NF-ACC-011 se informó que el detalle se detecta según su jerarquía; la inspección DOM confirma tabla semántica. CI run 46596559575 aprobó el candidato. Versiones navegador/Narrador, transcripción/captura/audio no fueron proporcionados; se conserva esa limitación.",
+    "open_confirmed_defects": [],
+    "interpretation": "GitHub Actions run 46596559575 aprobó 48/48 IDs automatizados; los dos casos manuales ACC-003 y ACC-011 constan aprobados según reporte de la persona evaluadora, y los defectos relacionados se cerraron. Pass rate del catálogo actual: 50/50 (48 automatizados + 2 manuales reportados), con limitación de evidencia sensorial/versiones. Defect leakage sigue bloqueado/null por ausencia de release productivo, ventana y fuente de incidencias; no representa cero.",
+    "resolved_defects": [
+      "DEF-ACC-012",
+      "DEF-ACC-010"
+    ]
   }
 }

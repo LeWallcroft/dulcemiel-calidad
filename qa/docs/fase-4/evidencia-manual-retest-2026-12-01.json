@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "recorded_at_local": "2026-12-01T16:24:04-05:00",
+  "reported_by": "Persona evaluadora del proyecto, en esta conversación",
+  "environment": {
+    "url": "http://127.0.0.1:4202/",
+    "candidate_commit": "a5db5e2d5caf39865b4256dc74587bbe869060ab",
+    "candidate_basis": "QA respondió HTTP 200 y el acta de despliegue vigente verifica el frontend a5db5e2",
+    "browser": "Brave",
+    "browser_version": "1.100.59",
+    "assistive_technology": "Narrador de Windows",
+    "assistive_technology_version": null,
+    "assistive_technology_version_reason": "La persona evaluadora indica que el dato de versión no aparece; no se infiere ni se inventa.",
+    "operating_system_version": null,
+    "operating_system_version_reason": "No fue reportada."
+  },
+  "results": [
+    {
+      "case_id": "TC-NF-ACC-003",
+      "requirement": "RNF01",
+      "defect_id": "DEF-ACC-012",
+      "status": "passed",
+      "repeat_outcome": "La persona evaluadora confirma que se repitió y el resultado aprobado se mantuvo estable.",
+      "repeat_count": null,
+      "repeat_count_reason": "No se indicó el número exacto de repeticiones.",
+      "scenario_scope": "Validaciones de credenciales inválidas y válidas del caso de login; aprobado a nivel de caso según reporte.",
+      "spoken_transcript": null,
+      "evidence_media": null,
+      "evidence_source": "Reporte de la persona evaluadora en esta conversación, 2026-12-01"
+    },
+    {
+      "case_id": "TC-NF-ACC-011",
+      "requirement": "RNF01 / CA30",
+      "defect_id": "DEF-ACC-010",
+      "status": "passed",
+      "repeat_outcome": "La persona evaluadora confirma que se repitió y el resultado aprobado se mantuvo estable.",
+      "repeat_count": null,
+      "repeat_count_reason": "No se indicó el número exacto de repeticiones.",
+      "scenario_scope": "Seguimiento de pedido y anuncio del detalle del producto según su jerarquía; aprobado a nivel de caso según reporte.",
+      "spoken_transcript": null,
+      "evidence_media": null,
+      "evidence_source": "Reporte de la persona evaluadora en esta conversación, 2026-12-01"
+    }
+  ],
+  "limitations": [
+    "La versión de Narrador y de Windows no fue reportada.",
+    "No se adjuntó captura, audio ni transcripción literal.",
+    "El número exacto de repeticiones no fue informado.",
+    "Los aprobados son resultados manuales reportados por la persona evaluadora; se mantienen separados de los 48 resultados automatizados de CI."
+  ]
+}

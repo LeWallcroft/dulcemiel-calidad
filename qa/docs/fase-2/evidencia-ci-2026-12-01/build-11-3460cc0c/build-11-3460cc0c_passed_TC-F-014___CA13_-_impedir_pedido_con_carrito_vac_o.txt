@@ -1,0 +1,26 @@
+D
+DulceMiel
+Productos
+Carrito
+Mis Pedidos
+Cliente QA
+Volver al carrito
+Checkout
+Completa los datos de entrega para registrar tu pedido.
+Persona de contacto
+Campo obligatorio.
+Celular o telefono
+Campo obligatorio; entre 6 y 20 caracteres.
+Email de contacto
+Campo opcional.
+Direccion de entrega
+Campo obligatorio.
+Distrito o ciudad
+Campo obligatorio.
+Referencia
+Campo opcional para indicar una referencia de entrega.
+Notas para el pedido
+Campo opcional para indicar notas del pedido.
+Total
+S/ 0.00
+Confirmar pedido

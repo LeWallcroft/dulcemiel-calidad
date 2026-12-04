@@ -1,0 +1,40 @@
+<testsuite name="autenticacion.Registro e inicio de sesión de Dulce Miel" tests="3" errors="0" failures="0" skipped="0" time="4.932158" timestamp="2026-12-01T05:04:27.760816" hostname="e1bedaa563cd"><testcase classname="autenticacion.Registro e inicio de sesión de Dulce Miel" name="TC-F-001 / CA01 - registrar una cuenta nueva" status="passed" time="2.120955"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-001 @CA01 @HU01 @writes
+  Scenario: TC-F-001 / CA01 - registrar una cuenta nueva
+    Given que el visitante abre el registro ... passed in 1.069s
+    When registra una cuenta sintética nueva ... passed in 0.504s
+    Then ve la confirmación de registro ... passed in 0.548s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="autenticacion.Registro e inicio de sesión de Dulce Miel" name="TC-F-002 / CA02 - rechazar un correo duplicado" status="passed" time="1.711288"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-002 @CA02 @HU01 @writes
+  Scenario: TC-F-002 / CA02 - rechazar un correo duplicado
+    Given que existe una cuenta sintética para la prueba ... passed in 1.130s
+    When intenta registrar de nuevo el mismo correo ... passed in 0.533s
+    Then ve un error de correo duplicado y conserva el nombre ingresado ... passed in 0.048s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="autenticacion.Registro e inicio de sesión de Dulce Miel" name="TC-F-004 / CA04 - rechazar credenciales incorrectas" status="passed" time="1.099915"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @TC-F-004 @CA04 @HU02
+  Scenario: TC-F-004 / CA04 - rechazar credenciales incorrectas
+    Given que el visitante abre el inicio de sesión ... passed in 0.587s
+    When introduce credenciales sintéticas incorrectas ... passed in 0.468s
+    Then el acceso se rechaza sin mostrar datos sensibles ... passed in 0.045s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>
