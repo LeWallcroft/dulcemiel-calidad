@@ -1,0 +1,145 @@
+name: SonarQube - candidato corregido
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: SHA completo del código corregido que se analizará
+        required: true
+        type: string
+        default: a2a4dba9026d8b5e65df9d19693bc880b7d56192
+      quality_run_id:
+        description: Run de quality.yml cuyo artefacto corresponde al mismo SHA
+        required: true
+        type: string
+        default: '47270447871'
+      sonar_project_key:
+        description: Clave SonarQube independiente del baseline legacy
+        required: true
+        type: string
+        default: DM-Repo-Latest
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sonar-corrected-${{ inputs.candidate_sha }}
+  cancel-in-progress: false
+
+jobs:
+  sonar:
+    # El runner self-hosted puede alcanzar la instancia SonarQube local.
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 45
+    env:
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      QUALITY_RUN_ID: ${{ inputs.quality_run_id }}
+      SONAR_PROJECT_KEY: ${{ inputs.sonar_project_key }}
+
+    steps:
+      - name: Checkout exact corrected candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate candidate identity and Sonar settings
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if ($env:CANDIDATE_SHA -notmatch '^[0-9a-f]{40}$') { throw 'candidate_sha debe ser un SHA Git completo de 40 caracteres.' }
+          if ((git rev-parse HEAD).Trim() -ne $env:CANDIDATE_SHA) { throw 'Checkout SHA mismatch.' }
+          if ($env:CANDIDATE_SHA -eq 'a683a13a6f0a225d099a6ccef86181f768909610') {
+            throw 'Este workflow es exclusivo del candidato corregido; use SonarQube - baseline sin corregir.'
+          }
+          if ($env:QUALITY_RUN_ID -notmatch '^\d+$') { throw 'quality_run_id debe ser numérico.' }
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_HOST_URL) -or [string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
+            throw 'Configure variable SONAR_HOST_URL y secret SONAR_TOKEN en LeWallcroft/dulcemiel-calidad.'
+          }
+          if ($env:SONAR_PROJECT_KEY -notmatch '^[A-Za-z0-9_.:-]+$' -or $env:SONAR_PROJECT_KEY -eq 'DM-Repo-Legacy') {
+            throw 'Use una clave Sonar independiente del proyecto legacy, por ejemplo DM-Repo-Latest.'
+          }
+          $status = Invoke-RestMethod -Uri "$($env:SONAR_HOST_URL.TrimEnd('/'))/api/system/status"
+          if ($status.status -ne 'UP') { throw 'La instancia SonarQube no reporta estado UP.' }
+          "Corrected candidate SHA: $env:CANDIDATE_SHA"
+          "Quality run ID: $env:QUALITY_RUN_ID"
+          "Sonar project key: $env:SONAR_PROJECT_KEY"
+
+      - name: Build backend for Java analysis
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compile backend for Java analysis
+        shell: pwsh
+        run: ./backend/mvnw.cmd -B -ntp -f backend/pom.xml -DskipTests package
+
+      - name: Download QA evidence from referenced run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.quality_run_id }}
+          pattern: dulce-miel-quality-*
+          merge-multiple: true
+          path: .
+          github-token: ${{ github.token }}
+
+      - name: Verify successful QA evidence matches candidate SHA
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $report = "qa/metrics/reports/$env:QUALITY_RUN_ID/quality-summary.json"
+          if (!(Test-Path $report)) { throw "Missing quality summary: $report" }
+          $summary = Get-Content $report -Raw | ConvertFrom-Json
+          if ($summary.metadata.build_result -ne 'success') { throw 'Referenced QA build did not succeed.' }
+          if ($summary.metadata.run_id -ne $env:QUALITY_RUN_ID) { throw 'Quality summary run ID differs from the selected run.' }
+          if ($summary.metadata.run_url -notmatch "/actions/runs/$env:QUALITY_RUN_ID$") { throw 'Quality summary URL does not match the selected run.' }
+
+          # For pull_request events, GITHUB_SHA in quality-summary.json is the
+          # synthetic merge commit. The run API's head_sha is the actual PR commit.
+          $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json' }
+          $runUri = "$($env:GITHUB_API_URL.TrimEnd('/'))/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:QUALITY_RUN_ID"
+          $run = Invoke-RestMethod -Headers $headers -Uri $runUri
+          if ($run.event -ne 'pull_request') { throw 'Referenced quality run must be a pull_request run.' }
+          if ($run.conclusion -ne 'success') { throw 'GitHub Actions reports that the referenced QA run did not succeed.' }
+          if ($run.head_repository.full_name -ne $env:GITHUB_REPOSITORY) { throw 'Referenced run does not originate in this repository.' }
+          if ($run.head_sha -ne $env:CANDIDATE_SHA) {
+            throw "QA run head '$($run.head_sha)' differs from candidate '$env:CANDIDATE_SHA'."
+          }
+          if (!(Test-Path 'backend/target/site/jacoco/jacoco.xml')) { throw 'Missing JaCoCo XML in the QA artifact.' }
+          if (!(Test-Path 'backend/target/classes')) { throw 'Backend compiled classes are missing.' }
+          $lcov = Test-Path 'frontend/coverage/lcov.info'
+          "Verified QA run head SHA: $($run.head_sha)"
+          "QA artifact merge-preview SHA: $($summary.metadata.commit)"
+          "Verified successful run: $($summary.metadata.run_url)"
+          "Angular LCOV available: $lcov"
+
+      - name: Configure optional Angular coverage
+        id: coverage
+        shell: pwsh
+        run: |
+          if (Test-Path 'frontend/coverage/lcov.info') {
+            'angular_lcov=-Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info' >> $env:GITHUB_OUTPUT
+          } else {
+            'angular_lcov=' >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Analyze corrected candidate and wait for Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v7
+        with:
+          args: >-
+            -Dsonar.projectKey=${{ inputs.sonar_project_key }}
+            -Dsonar.projectVersion=${{ inputs.candidate_sha }}
+            -Dsonar.sources=backend/src/main/java,frontend/src
+            -Dsonar.java.binaries=backend/target/classes
+            -Dsonar.coverage.jacoco.xmlReportPaths=backend/target/site/jacoco/jacoco.xml
+            ${{ steps.coverage.outputs.angular_lcov }}
+            -Dsonar.qualitygate.wait=true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
